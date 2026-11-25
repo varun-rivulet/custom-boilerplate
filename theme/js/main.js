@@ -120,10 +120,10 @@ const initSiteHeader = (root = document) => {
     const openSiblings = (item) => (item.parentElement ? Array.from(item.parentElement.children).filter((li) => li !== item && li.classList.contains('is-open')) : []);
 
     const markSwitch = (item) => {
-      const list = item.parentElement;
-      if (!isSubItem(item) || !list || !openSiblings(item).length) return;
-      list.classList.add('is-switching');
-      requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove('is-switching')));
+      const siblings = openSiblings(item);
+      if (!siblings.length || mobileQuery.matches) return;
+      siblings.forEach((li) => li.classList.add('is-instant'));
+      requestAnimationFrame(() => requestAnimationFrame(() => siblings.forEach((li) => li.classList.remove('is-instant'))));
     };
 
     const openFromHover = (item) => {
