@@ -5,7 +5,7 @@ Automated sandbox testing for the theme. One command uploads the theme, seeds QA
 ## Setup (once)
 
 1. Private App in the test portal (51597413) with the scopes `content`, `forms` and `files`. Put its token in `.env` at the repo root: `HUBSPOT_QA_TOKEN=...`. `.env` is gitignored and hsignored; the harness never prints the token.
-2. `cd qa && npm install`. Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`.
+2. `cd qa && npm install`. Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`. For `qa:cross` also run `npx playwright install firefox webkit` once.
 3. Manual portal setup (no public API exists for these):
    - Navigation menu "QA – Menu" with sub-items (incl. a no-URL parent, a new-tab item and the QA – Base Module page), selected in the global Header, plus a header button.
    - Global Header – Simple: a header button.
@@ -20,7 +20,20 @@ cd qa
 npm run qa              # upload → seed → republish → test → report → README status
 npm run qa:no-upload    # skip the theme upload
 npm run qa:no-readme    # don't rewrite the README status block
+npm run qa:cross        # pre-merge/push: Chromium + Firefox + WebKit, plus Lighthouse
 ```
+
+`npm run qa` runs the checks in Chromium only. `npm run qa:cross` (before a merge or push) runs every check in Chromium, Firefox and WebKit, then Lighthouse. `--browsers=firefox,webkit` (or `all`) and `--lighthouse` can also be passed on their own: `npm run qa -- --browsers=webkit`. WebKit is Playwright's WebKit build, the engine behind Safari, not Safari itself; real-Safari checks (macOS/iOS) stay manual.
+
+Browser rows are tagged `[firefox]` / `[webkit]`; a checklist item passes only if it passes in every browser that ran. Screenshots go to `screenshots/<browser>/`.
+
+### Lighthouse (qa:cross only)
+
+Runs on Base Module, Form, Landing, one blog post and the blog listing, each at desktop and mobile (Lighthouse's own presets), in Playwright's Chromium. HTML reports go to `reports/<time>/lighthouse/`.
+
+- Gated (FAIL below): accessibility 95, best practices 90, SEO 90. SEO skips `is-crawlable` (QA pages are noindex on purpose); the raw score is shown next to it.
+- Performance is INFO only: scores vary between runs and HubSpot's own scripts affect it.
+- Every failing audit is tagged by cause from its URLs or nodes: `theme` (theme CSS/JS, images, fonts, our markup), `hubspot` (HubSpot scripts and injected markup), `hubspot form markup` (HubSpot form HTML, styled by the theme), `third-party`, or `unattributed` (page-level metrics with no URL). Only `theme` items are ours to fix.
 
 The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gitignored). The README "Sandbox test checklist" status block (between the `qa-status` markers) is rewritten each run.
 
@@ -61,7 +74,7 @@ Each run writes `<meta name="qa-build" content="<commit>-<time>">` into every QA
 - `config.js`: portal, site URL, `QA_PREFIX`, widths.
 - `lib/`: API client (`hubspot.js`), write guard, `.env` loader, Chromium launcher, test image generator.
 - `seed/`: Base Module section specs with expected results (`sections.js`), layout builder, seeding and republishing.
-- `tests/`: Playwright checks, grouped by README sandbox check number.
+- `tests/`: Playwright checks, grouped by README sandbox check number; `tests/lighthouse.js`: Lighthouse run and audit attribution.
 - `report.js`: report and README status block.
 
 ## Editor-only checks

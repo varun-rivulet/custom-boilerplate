@@ -6,10 +6,12 @@
     "qa": "node run.js",
     "qa:no-upload": "node run.js --skip-upload",
     "qa:no-readme": "node run.js --no-readme",
-    "qa:dry-run": "node run.js --dry-run"
+    "qa:dry-run": "node run.js --dry-run",
+    "qa:cross": "node run.js --browsers=all --lighthouse"
   },
   "dependencies": {
     "axe-core": "^4.10.2",
+    "lighthouse": "^12.8.2",
     "playwright": "1.57.0"
   }
 }
