@@ -93,6 +93,27 @@ const summarize = (results) => README_CHECKS.map(([id, title]) => {
   return { id, title, status, note };
 });
 
+const lighthouseTable = (results) => {
+  const rows = results.filter((r) => r.check === 'lighthouse' && r.scores).map((r) => r.scores);
+  if (!rows.length) return [];
+  return [
+    '## Lighthouse',
+    '',
+    'Gated: accessibility ≥ 95, best practices ≥ 90, SEO ≥ 90 (is-crawlable skipped: QA pages are noindex). Performance is INFO only. Failing audits and their cause (theme / hubspot / third-party) are in the Lighthouse rows below.',
+    '',
+    '| Page | Form factor | Performance | Accessibility | Best practices | SEO (raw) | Report |',
+    '|---|---|---|---|---|---|---|',
+    ...rows.map((s) => `| ${s.label} | ${s.formFactor} | ${s.performance} | ${s.accessibility} | ${s['best-practices']} | ${s.seo} (${s.seoRaw}) | \`${path.relative(path.dirname(path.dirname(s.file)), s.file)}\` |`),
+    '',
+  ];
+};
+
+const lighthouseStatus = (results) => {
+  const rows = results.filter((r) => r.check === 'lighthouse' && r.status !== 'INFO');
+  const failed = rows.filter((r) => r.status === 'FAIL').length;
+  return failed ? `FAIL ${failed}/${rows.length} gated scores` : `PASS ${rows.length}/${rows.length} gated scores`;
+};
+
 const esc = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
 const writeReport = ({ results, seeded, meta, outDir }) => {
@@ -103,6 +124,9 @@ const writeReport = ({ results, seeded, meta, outDir }) => {
     '',
     `Branch \`${meta.branch}\`, commit \`${meta.commit}\`${meta.dirty ? ' (uncommitted theme changes)' : ''}, build \`${meta.build}\`, portal 51597413.`,
     '',
+    `Browsers: ${(meta.browsers || ['chromium']).join(', ')}${meta.lighthouse ? ' + Lighthouse' : ''} (\`${meta.command || 'npm run qa'}\`). A check passes only if it passes in every browser; rows from Firefox and WebKit are tagged [firefox] / [webkit].`,
+    '',
+    ...lighthouseTable(results),
     '## README sandbox checklist',
     '',
     '| Check | Status | Notes |',
@@ -139,7 +163,7 @@ const updateReadme = ({ results, meta }) => {
   const summary = summarize(results);
   const block = [
     START,
-    `**Last automated run:** ${meta.date}, branch \`${meta.branch}\`, commit \`${meta.commit}\`${meta.dirty ? ' (uncommitted theme changes)' : ''} (\`npm run qa\` in \`qa/\`).`,
+    `**Last automated run:** ${meta.date}, branch \`${meta.branch}\`, commit \`${meta.commit}\`${meta.dirty ? ' (uncommitted theme changes)' : ''} (\`${meta.command || 'npm run qa'}\` in \`qa/\`; browsers: ${(meta.browsers || ['chromium']).join(', ')}${meta.lighthouse ? `; Lighthouse ${lighthouseStatus(results)}` : ''}).`,
     '',
     '| Check | Status | Notes |',
     '|---|---|---|',

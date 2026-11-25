@@ -9,13 +9,14 @@ const DARK_HEADING = hexToRgb('#0F172A');
 const LIGHT_HEADING = hexToRgb('#FFFFFF');
 const IGNORED_REQUESTS = [/\/_hcms\/perf/, /\/favicon\.ico/, /track\.hubspot|hs-analytics|hs-banner|hscollectedforms|hsadspixel|usemessages|hs-scripts/];
 
-const runTests = async ({ seeded, build, outDir, log }) => {
+const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }) => {
   const results = [];
-  const shots = path.join(outDir, 'screenshots');
+  const tag = browserName === 'chromium' ? '' : `[${browserName}] `;
+  const shots = path.join(outDir, 'screenshots', browserName === 'chromium' ? '' : browserName);
   fs.mkdirSync(shots, { recursive: true });
-  const add = (check, title, status, detail = '', page = '') => { results.push({ check: String(check), title, status, detail, page }); log(`[${status}] ${check} ${title}${detail ? ` - ${detail}` : ''}`); };
+  const add = (check, title, status, detail = '', page = '') => { results.push({ check: String(check), title: `${tag}${title}`, status, detail, page, browser: browserName }); log(`[${status}] ${check} ${tag}${title}${detail ? ` - ${detail}` : ''}`); };
   const bust = (url) => `${url}${url.includes('?') ? '&' : '?'}qa=${Date.now()}`;
-  const browser = await launch();
+  const browser = await launch(browserName);
   const context = await browser.newContext();
 
   const open = async (url, width = 1440, { expectStatus = 200 } = {}) => {
