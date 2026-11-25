@@ -72,8 +72,19 @@ const initSiteHeader = (root = document) => {
     const mobileQuery = window.matchMedia('(max-width: 991.98px)');
     const navToggle = header.querySelector('[data-header-toggle]');
     const items = Array.from(header.querySelectorAll('[data-header-item]'));
-    let closeTimer = null;
+    const timers = new Map();
     let animTimer = null;
+    const SUB_INTENT = 150;
+
+    const clearTimer = (item) => {
+      clearTimeout(timers.get(item));
+      timers.delete(item);
+    };
+
+    const setTimer = (item, fn, ms) => {
+      clearTimer(item);
+      timers.set(item, setTimeout(() => { timers.delete(item); fn(); }, ms));
+    };
 
     const getSubToggle = (item) => item.querySelector(':scope > :is(.site-header-item-row, .site-header-subitem-row) [data-header-sub-toggle]');
     const isMega = header.hasAttribute('data-mega');
@@ -98,10 +109,30 @@ const initSiteHeader = (root = document) => {
       if (!open) {
         delete item.dataset.hoverOpen;
         items.forEach((child) => {
-          if (child !== item && item.contains(child) && child.classList.contains('is-open')) setItemOpen(child, false);
+          if (child === item || !item.contains(child)) return;
+          clearTimer(child);
+          if (child.classList.contains('is-open')) setItemOpen(child, false);
         });
       }
       syncMega();
+    };
+
+    const openSiblings = (item) => (item.parentElement ? Array.from(item.parentElement.children).filter((li) => li !== item && li.classList.contains('is-open')) : []);
+
+    const markSwitch = (item) => {
+      const list = item.parentElement;
+      if (!isSubItem(item) || !list || !openSiblings(item).length) return;
+      list.classList.add('is-switching');
+      requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove('is-switching')));
+    };
+
+    const openFromHover = (item) => {
+      markSwitch(item);
+      closeItems(item);
+      if (!item.classList.contains('is-open')) {
+        setItemOpen(item, true);
+        item.dataset.hoverOpen = 'true';
+      }
     };
 
     const closeItems = (except) => {
@@ -140,24 +171,32 @@ const initSiteHeader = (root = document) => {
           return;
         }
         const open = !item.classList.contains('is-open');
+        clearTimer(item);
+        if (open) markSwitch(item);
         closeItems(item);
         setItemOpen(item, open);
       });
 
       item.addEventListener('mouseenter', () => {
         if (mobileQuery.matches) return;
-        clearTimeout(closeTimer);
-        closeItems(item);
-        if (!item.classList.contains('is-open')) {
-          setItemOpen(item, true);
-          item.dataset.hoverOpen = 'true';
+        clearTimer(item);
+        if (!isSubItem(item)) {
+          openFromHover(item);
+          return;
         }
+        if (item.classList.contains('is-open')) return;
+        openSiblings(item).forEach(clearTimer);
+        setTimer(item, () => openFromHover(item), SUB_INTENT);
       });
 
       item.addEventListener('mouseleave', () => {
         if (mobileQuery.matches) return;
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(() => setItemOpen(item, false), 200);
+        clearTimer(item);
+        if (!item.classList.contains('is-open')) {
+          if (isSubItem(item)) openSiblings(item).forEach((li) => { if (!li.matches(':hover')) setTimer(li, () => setItemOpen(li, false), SUB_INTENT); });
+          return;
+        }
+        setTimer(item, () => setItemOpen(item, false), isSubItem(item) ? SUB_INTENT : 200);
       });
 
       item.addEventListener('focusout', (event) => {
