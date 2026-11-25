@@ -299,13 +299,13 @@
         "type": "number",
         "name": "vertical_spacing",
         "label": "Vertical spacing",
-        "display": "slider",
+        "display": "text",
         "min": 0,
         "max": 500,
         "step": 1,
         "suffix": "px",
         "default": 0,
-        "help_text": "Top and bottom padding added to drag-and-drop sections. Theme modules have their own section padding, so this normally stays 0."
+        "help_text": "Space between drag-and-drop sections. Keep 0 — modules have their own padding."
       },
       {
         "type": "number",
@@ -700,16 +700,66 @@
             "default": "none"
           },
           {
-            "type": "number",
-            "name": "size",
-            "label": "Size (largest)",
-            "display": "text",
-            "min": 40,
-            "max": 400,
-            "step": 1,
-            "suffix": "px",
-            "default": 85,
-            "help_text": "Full size at 1440px and wider; scales down fluidly to 55% of this value (never below 40px) on small screens. No per-breakpoint sizes."
+            "type": "group",
+            "name": "sizes",
+            "label": "Font size",
+            "children": [
+              {
+                "type": "number",
+                "name": "desktop",
+                "label": "Desktop",
+                "display": "text",
+                "min": 0,
+                "max": 400,
+                "step": 1,
+                "suffix": "px",
+                "default": 85
+              },
+              {
+                "type": "number",
+                "name": "large_laptop",
+                "label": "≤1366.98px",
+                "display": "text",
+                "min": 0,
+                "max": 400,
+                "step": 1,
+                "suffix": "px",
+                "default": 81
+              },
+              {
+                "type": "number",
+                "name": "laptop",
+                "label": "≤1200.98px",
+                "display": "text",
+                "min": 0,
+                "max": 400,
+                "step": 1,
+                "suffix": "px",
+                "default": 71
+              },
+              {
+                "type": "number",
+                "name": "tablet",
+                "label": "≤991.98px",
+                "display": "text",
+                "min": 0,
+                "max": 400,
+                "step": 1,
+                "suffix": "px",
+                "default": 58
+              },
+              {
+                "type": "number",
+                "name": "mobile",
+                "label": "≤767.98px",
+                "display": "text",
+                "min": 0,
+                "max": 400,
+                "step": 1,
+                "suffix": "px",
+                "default": 47
+              }
+            ]
           },
           {
             "type": "number",
@@ -5150,23 +5200,6 @@
             ]
           },
           {
-            "type": "choice",
-            "name": "weight",
-            "label": "Weight",
-            "display": "select",
-            "choices": [
-              [
-                "400",
-                "Regular (400)"
-              ],
-              [
-                "500",
-                "Medium (500)"
-              ]
-            ],
-            "default": "500"
-          },
-          {
             "type": "number",
             "name": "gap",
             "label": "Label to input",
@@ -5454,13 +5487,13 @@
   },
   {
     "type": "group",
-    "name": "header",
-    "label": "Website header",
+    "name": "tables",
+    "label": "Tables",
     "children": [
       {
         "type": "group",
-        "name": "menu",
-        "label": "Menu",
+        "name": "header_row",
+        "label": "Header row",
         "children": [
           {
             "type": "group",
@@ -5470,7 +5503,7 @@
               {
                 "type": "color",
                 "name": "color",
-                "label": "Color",
+                "label": "Text color",
                 "inherited_value": {
                   "property_value_paths": {
                     "color": "theme.global_colors.heading.color"
@@ -5478,24 +5511,193 @@
                 },
                 "default": {
                   "opacity": 100
-                }
+                },
+                "help_text": "Text in header cells (th)."
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "background",
+            "label": "Background",
+            "children": [
+              {
+                "type": "color",
+                "name": "color",
+                "label": "Background color",
+                "inherited_value": {
+                  "property_value_paths": {
+                    "color": "theme.global_colors.secondary_tint.color"
+                  }
+                },
+                "default": {
+                  "opacity": 100
+                },
+                "help_text": "Background of header cells (th)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "text",
+        "label": "Text",
+        "children": [
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Text color",
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.text.color"
+              }
+            },
+            "default": {
+              "opacity": 100
+            },
+            "help_text": "Text in body cells (td)."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "border",
+        "label": "Border",
+        "children": [
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Border color",
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.border.color"
+              }
+            },
+            "default": {
+              "opacity": 100
+            },
+            "help_text": "Lines between cells and around the table."
+          },
+          {
+            "type": "number",
+            "name": "width",
+            "label": "Border width",
+            "display": "text",
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "suffix": "px",
+            "default": 1,
+            "help_text": "Set to 0 for no lines."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "cells",
+        "label": "Cells",
+        "children": [
+          {
+            "type": "number",
+            "name": "padding_vertical",
+            "label": "Padding top and bottom",
+            "display": "text",
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "suffix": "px",
+            "default": 12
+          },
+          {
+            "type": "number",
+            "name": "padding_horizontal",
+            "label": "Padding left and right",
+            "display": "text",
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "suffix": "px",
+            "default": 16
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "striped",
+        "label": "Striped rows",
+        "children": [
+          {
+            "type": "boolean",
+            "name": "enabled",
+            "label": "Striped rows",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Every second body row gets the stripe color."
+          },
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Stripe color",
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary_tint_light.color"
+              }
+            },
+            "default": {
+              "opacity": 100
+            },
+            "help_text": "Background of every second body row."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "header",
+    "label": "Website header",
+    "children": [
+      {
+        "type": "group",
+        "name": "menu",
+        "label": "Main menu",
+        "children": [
+          {
+            "type": "group",
+            "name": "text",
+            "label": "Menu links",
+            "children": [
+              {
+                "type": "color",
+                "name": "color",
+                "label": "Link color",
+                "inherited_value": {
+                  "property_value_paths": {
+                    "color": "theme.global_colors.heading.color"
+                  }
+                },
+                "default": {
+                  "opacity": 100
+                },
+                "help_text": "Top-level menu links, their arrows and the mobile menu button. Also the links in the mobile menu."
               }
             ]
           },
           {
             "type": "group",
             "name": "drop_downs",
-            "label": "Drop downs",
+            "label": "Drop-down menus",
             "children": [
               {
                 "type": "group",
                 "name": "text",
-                "label": "Text",
+                "label": "Links",
                 "children": [
                   {
                     "type": "color",
                     "name": "color",
-                    "label": "Color",
+                    "label": "Link color",
                     "inherited_value": {
                       "property_value_paths": {
                         "color": "theme.global_colors.heading.color"
@@ -5503,19 +5705,62 @@
                     },
                     "default": {
                       "opacity": 100
-                    }
+                    },
+                    "help_text": "Links in drop-down menus and in the mega menu panel."
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "name": "hover_text",
+                "label": "Link hover",
+                "children": [
+                  {
+                    "type": "color",
+                    "name": "color",
+                    "label": "Hover text color",
+                    "inherited_value": {
+                      "property_value_paths": {
+                        "color": "theme.global_colors.primary_dark.color"
+                      }
+                    },
+                    "default": {
+                      "opacity": 100
+                    },
+                    "help_text": "Text color of a drop-down or mega menu link on hover and keyboard focus. Also used in the mobile menu."
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "name": "hover_background",
+                "label": "Link hover background",
+                "children": [
+                  {
+                    "type": "color",
+                    "name": "color",
+                    "label": "Hover background color",
+                    "inherited_value": {
+                      "property_value_paths": {
+                        "color": "theme.global_colors.secondary_tint_light.color"
+                      }
+                    },
+                    "default": {
+                      "opacity": 100
+                    },
+                    "help_text": "Light background behind a drop-down or mega menu link on hover and keyboard focus. Keep the hover text readable on it (at least 4.5:1)."
                   }
                 ]
               },
               {
                 "type": "group",
                 "name": "background",
-                "label": "Background",
+                "label": "Panel background",
                 "children": [
                   {
                     "type": "color",
                     "name": "color",
-                    "label": "Color",
+                    "label": "Background color",
                     "inherited_value": {
                       "property_value_paths": {
                         "color": "theme.global_colors.white.color"
@@ -5523,14 +5768,15 @@
                     },
                     "default": {
                       "opacity": 100
-                    }
+                    },
+                    "help_text": "Background of drop-down menus and the mega menu panel."
                   }
                 ]
               },
               {
                 "type": "group",
                 "name": "border",
-                "label": "Border",
+                "label": "Panel border",
                 "children": [
                   {
                     "type": "border",
@@ -5581,7 +5827,8 @@
                         "style": "solid",
                         "color": "#CBD5E1"
                       }
-                    }
+                    },
+                    "help_text": "Width, style and color of the drop-down and mega menu panel border. Set the width to 0 for no border."
                   }
                 ]
               }
@@ -5592,12 +5839,12 @@
       {
         "type": "group",
         "name": "background",
-        "label": "Background",
+        "label": "Header background",
         "children": [
           {
             "type": "color",
             "name": "color",
-            "label": "Color",
+            "label": "Background color",
             "inherited_value": {
               "property_value_paths": {
                 "color": "theme.global_colors.white.color"
@@ -5605,7 +5852,8 @@
             },
             "default": {
               "opacity": 100
-            }
+            },
+            "help_text": "Header bar and mobile menu panel."
           }
         ]
       }
@@ -5633,7 +5881,28 @@
             "default": {
               "opacity": 100
             },
-            "help_text": "Also headings, links and icons. Dividers use this color at 25% opacity."
+            "help_text": "Headings, contact text, icons and dividers (dividers at 25% opacity). Links, the description and the copyright follow this color until you change them."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "links",
+        "label": "Links",
+        "children": [
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Link color",
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.footer.text.color.color"
+              }
+            },
+            "default": {
+              "opacity": 100
+            },
+            "help_text": "All footer links: menu columns, contact links, legal links, links in the description, and the social icons."
           }
         ]
       },
@@ -5654,7 +5923,49 @@
             "default": {
               "opacity": 100
             },
-            "help_text": "Hover color of footer links and the fill of the social icons. The icon switches to the footer background color on hover; keep the contrast at least 3:1."
+            "help_text": "Hover color of footer links and the fill of the social icons on hover. The icon switches to the footer background color on hover; keep the contrast at least 3:1."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "description",
+        "label": "Description",
+        "children": [
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Description color",
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.footer.text.color.color"
+              }
+            },
+            "default": {
+              "opacity": 100
+            },
+            "help_text": "Text next to the footer logo. Follows the footer text color until you change it."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "copyright",
+        "label": "Copyright",
+        "children": [
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Copyright color",
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.footer.text.color.color"
+              }
+            },
+            "default": {
+              "opacity": 100
+            },
+            "help_text": "Copyright line in the bottom bar. Follows the footer text color until you change it."
           }
         ]
       },

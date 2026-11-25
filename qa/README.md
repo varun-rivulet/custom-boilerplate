@@ -24,6 +24,25 @@ npm run qa:no-readme    # don't rewrite the README status block
 
 The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gitignored). The README "Sandbox test checklist" status block (between the `qa-status` markers) is rewritten each run.
 
+## Visual review (after every run)
+
+Rule checks don't catch layout problems, so every run ends with a human (or Claude) reading the screenshots in `reports/<time>/screenshots/` and reporting visual issues separately from rule failures. Review at every width that was captured:
+
+- Full pages: `base-module-{1440,1366,1200,991,767,360}.png`, `landing-*.png`, `blog-post-*.png`, `blog-listing-1440.png`, `form-1440.png`.
+- Menus: `menu-simple-level3-hover-1440.png`, `menu-mega-hover-1440.png`, `menu-mobile-{991,767,360}.png`, `header-mobile-accordion-767.png`, `header-simple-open-1440.png`.
+- Parts: `footer-*.png`, `table-{1440,360}.png`, `arrow-{1440,360}.png`, `lists-*.png`.
+
+Checklist:
+
+1. Alignment: logo, menu, button and section content line up on the container edges; nothing is off-centre.
+2. Spacing: consistent gaps between eyebrow, heading, text and buttons; section padding matches the preset; nothing is cramped or doubled.
+3. Menu layout: dropdowns start at the header's bottom edge; flyouts sit beside their item; mobile menu starts at the top, rows are even, levels are clearly indented.
+4. Hover and focus states: visible on every link level (colour + light background in drop-downs), focus outlines not clipped.
+5. Overlap and cut-off: no text over images, nothing under the HubSpot badge, no clipped buttons or text, no horizontal scroll.
+6. Text: readable contrast, no orphan words in buttons, headings wrap cleanly.
+
+Before a merge, also run `npm run qa:cross` (Firefox + WebKit + Lighthouse, on the `qa-cross-wip` branch until that work lands).
+
 ## Safety
 
 - The token must belong to portal 51597413 (checked before any call); `hs` always runs with `--account=51597413`.

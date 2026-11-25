@@ -93,7 +93,8 @@
 {% if adv.show_section and (has_eyebrow or has_heading or has_description or has_image or valid_buttons) %}
   {% set classes = ["base-module", "text-color-" ~ text_color, "text-align-" ~ ca.text_align_desktop] %}
   {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
-  {% if not sp.change_spacing %}{% do classes.append("section-pt-m") %}{% do classes.append("section-pb-m") %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
   {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
   {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
   {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
@@ -130,7 +131,7 @@
       <div class="section-content{% if content_width %} content-align-{{ ca.block_position or 'center' }}{% endif %}">
         {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
         {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
-        {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3") }}</div>{% endif %}
+        {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
         {% if valid_buttons %}
           <div class="section-buttons btn-group">
             {% for item in valid_buttons %}
@@ -143,7 +144,7 @@
                 {% if item.link.no_follow %}{% do rel.append("nofollow") %}{% endif %}
                 {% if item.link.sponsored %}{% do rel.append("sponsored") %}{% endif %}
                 {% if item.link.user_generated_content %}{% do rel.append("ugc") %}{% endif %}
-                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}</a>
+                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
             {% endfor %}
           </div>
         {% endif %}

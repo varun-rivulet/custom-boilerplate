@@ -3,6 +3,7 @@ const path = require('path');
 const { launch } = require('../lib/browser');
 const { SITE_URL, WIDTHS } = require('../config');
 const { runHeaderFooter } = require('./header-footer');
+const { runMenuSettings } = require('./menu-settings');
 const { hexToRgb, px, near, TIERS, SIZES, h1Size, parseButtonVars } = require('./helpers');
 
 const DARK_HEADING = hexToRgb('#0F172A');
@@ -173,6 +174,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
   const hfPage = pageOf('Header Footer');
   if (!hfPage) add('hf', 'Header/footer variants page', 'BLOCKED', 'QA – Auto Header Footer page was not created');
   else await runHeaderFooter({ open, hfUrl: pageUrl(hfPage), add });
+  await runMenuSettings({ open, add, shots, baseUrl: pageUrl(basePage), hfUrl: hfPage && pageUrl(hfPage) });
 
   {
     const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -443,7 +445,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
       add(17, `Submenu arrow focus outline with real Tab presses (${h.mode})`, arrow && arrow.focusVisible && arrow.outline.split(' ')[0] !== 'none' ? 'PASS' : 'FAIL', arrow ? `after ${tabbed.length} Tabs: :focus-visible ${arrow.focusVisible}, outline ${arrow.outline}` : `no submenu arrow reached in 25 Tabs (${tabbed.join(' > ')})`, baseUrl);
       if (arrow) await page.screenshot({ path: path.join(shots, `header-${h.mode}-arrow-focus.png`), clip: { x: 0, y: 0, width: 1440, height: 120 } });
       const item = page.locator('.site-header-menu > li.has-children').first();
-      const toggle = item.locator('[data-header-sub-toggle]');
+      const toggle = item.locator(':scope > .site-header-item-row [data-header-sub-toggle]');
       const dd = item.locator('.site-header-dropdown');
       await item.hover(); await page.waitForTimeout(250);
       const hoverOpen = await dd.isVisible();
@@ -523,9 +525,9 @@ const runTests = async ({ seeded, build, outDir, log }) => {
       const opened = (await navToggle.getAttribute('aria-expanded')) === 'true' && await page.locator('#siteHeaderPanel').isVisible();
       let accordion = 'no sub-items';
       if (h.withChildren) {
-        const t = page.locator('.site-header-menu > li.has-children [data-header-sub-toggle]').first();
+        const t = page.locator('.site-header-menu > li.has-children > .site-header-item-row [data-header-sub-toggle]').first();
         await t.click(); await page.waitForTimeout(200);
-        accordion = await page.locator('.site-header-menu > li.has-children .site-header-dropdown').first().isVisible() ? 'opens' : 'does not open';
+        accordion = await page.locator('.site-header-menu > li.has-children > .site-header-dropdown').first().isVisible() ? 'opens' : 'does not open';
         await page.screenshot({ path: path.join(shots, 'header-mobile-accordion-767.png') });
         await t.focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
       }

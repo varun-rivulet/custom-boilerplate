@@ -75,24 +75,38 @@ const initSiteHeader = (root = document) => {
     let closeTimer = null;
     let animTimer = null;
 
-    const getSubToggle = (item) => item.querySelector('[data-header-sub-toggle]');
+    const getSubToggle = (item) => item.querySelector(':scope > :is(.site-header-item-row, .site-header-subitem-row) [data-header-sub-toggle]');
     const isMega = header.hasAttribute('data-mega');
+    const isSubItem = (item) => item.classList.contains('site-header-subitem');
 
     const syncMega = () => {
-      header.classList.toggle('is-mega-open', isMega && !mobileQuery.matches && items.some((item) => item.classList.contains('is-open')));
+      header.classList.toggle('is-mega-open', isMega && !mobileQuery.matches && items.some((item) => !isSubItem(item) && item.classList.contains('is-open')));
+    };
+
+    const placeFlyout = (item) => {
+      item.classList.remove('is-flip');
+      if (mobileQuery.matches) return;
+      const flyout = item.querySelector(':scope > .site-header-flyout');
+      if (flyout && item.getBoundingClientRect().right + flyout.offsetWidth > document.documentElement.clientWidth) item.classList.add('is-flip');
     };
 
     const setItemOpen = (item, open) => {
       const toggle = getSubToggle(item);
+      if (open && isSubItem(item)) placeFlyout(item);
       item.classList.toggle('is-open', open);
       if (toggle) toggle.setAttribute('aria-expanded', String(open));
-      if (!open) delete item.dataset.hoverOpen;
+      if (!open) {
+        delete item.dataset.hoverOpen;
+        items.forEach((child) => {
+          if (child !== item && item.contains(child) && child.classList.contains('is-open')) setItemOpen(child, false);
+        });
+      }
       syncMega();
     };
 
     const closeItems = (except) => {
       items.forEach((item) => {
-        if (item !== except && item.classList.contains('is-open')) setItemOpen(item, false);
+        if (item !== except && !(except && item.contains(except)) && item.classList.contains('is-open')) setItemOpen(item, false);
       });
     };
 
@@ -155,7 +169,8 @@ const initSiteHeader = (root = document) => {
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       const focusInside = header.contains(document.activeElement);
-      const openItem = items.find((item) => item.classList.contains('is-open'));
+      const openItems = items.filter((item) => item.classList.contains('is-open'));
+      const openItem = openItems.find((item) => !openItems.some((other) => other !== item && item.contains(other)));
       if (openItem) {
         setItemOpen(openItem, false);
         const toggle = getSubToggle(openItem);

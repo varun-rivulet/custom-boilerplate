@@ -13,7 +13,8 @@ const SIZES = {
   h2: [56, 52, 48, 44, 40], h3: [42, 40, 38, 36, 36], h4: [34, 32, 30, 28, 26],
   h5: [24, 22, 22, 20, 20], h6: [20, 20, 18, 18, 18], p: [18, 18, 18, 16, 16],
 };
-const h1Size = (w) => Math.min(85, Math.max(47, (85 / 14.4) * w / 100));
+const H1_SIZES = [85, 81, 71, 58, 47];
+const h1Size = (w) => H1_SIZES[w >= 1367 ? 0 : w >= 1201 ? 1 : w >= 992 ? 2 : w >= 768 ? 3 : 4];
 
 const parseButtonVars = (css) => {
   const out = {};

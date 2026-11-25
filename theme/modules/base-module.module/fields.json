@@ -99,6 +99,14 @@
         "default": "primary"
       },
       {
+        "type": "boolean",
+        "name": "arrow",
+        "label": "Show arrow",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Adds an arrow icon after the text. It moves slightly to the right on hover (not with reduced motion)."
+      },
+      {
         "type": "link",
         "name": "link",
         "label": "Link",
@@ -132,7 +140,8 @@
           },
           "open_in_new_tab": false,
           "no_follow": false
-        }
+        },
+        "arrow": false
       }
     ]
   },
@@ -464,12 +473,45 @@
         "expanded": false,
         "children": [
           {
+            "type": "choice",
+            "name": "preset",
+            "label": "Padding",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small"
+              ],
+              [
+                "m",
+                "Medium"
+              ],
+              [
+                "l",
+                "Large"
+              ]
+            ],
+            "default": "m",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "false"
+                }
+              ]
+            }
+          },
+          {
             "type": "boolean",
             "name": "change_spacing",
-            "label": "Change spacing",
+            "label": "Custom spacing",
             "display": "toggle",
             "default": false,
-            "help_text": "Off: the theme's default section padding (Theme settings > Spacing > Section padding, Medium). On: custom padding per breakpoint."
+            "help_text": "Off: the padding preset above, the same top and bottom (Theme settings > Spacing > Section padding). On: your own padding per breakpoint for this section."
           },
           {
             "type": "spacing",

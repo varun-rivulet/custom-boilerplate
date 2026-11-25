@@ -47,9 +47,9 @@ The vendor files keep their MIT license banners. The only change to them is that
 
 The header dropdown uses `--shadow-md`, whose color is the heading color mixed with transparency (`color-mix()`), so it re-skins with the colors. There is no shadow setting (card shadow was removed).
 
-## H1 size and image radius
+## Heading sizes and image radius
 
-- **H1** has one size setting (Theme settings → Text → Heading one (H1) → Size (largest), default 85px). It is full size on screens 1440px wide and up, then scales down with the screen width and stops at 55% of the value (never below 40px). With 85px: 81px at 1366, 71px at 1200, 58px at 991, 47px at 767 and below. H2–H6 and body keep one setting per breakpoint.
+- **H1–H6 and body** have one size setting per breakpoint (Theme settings → Text → Heading one (H1) … → Font size). H1 defaults: 85px desktop, 81px ≤1366.98, 71px ≤1200.98, 58px ≤991.98, 47px ≤767.98.
 - **Image radius** (Theme settings → Spacing → Image radius, default 4px) rounds images inside any element with the utility class `.img-radius` (the class goes on the image wrapper, for example `<div class="section-media img-radius">`). The Base Module image and the blog post featured image use it. Logos, icons, header and footer images and images inside rich text don't get the class, so they are never rounded. New modules add the class to their content-image wrapper.
 
 ## Colors
@@ -64,7 +64,9 @@ How modules use them:
 - Light backgrounds use the text style colors (Text → H1–H6, Body, Links, Eyebrow). The Base Module's **Text color: Dark** uses the same values.
 - **Auto text fallback and brand colors:** with Text color Auto the Base Module also checks the eyebrow and link color of the chosen mode against the background (blended with the page background; both ends of a gradient). If either is below 4.5:1 it uses that mode's heading color (eyebrow) or body text color (link) for that section only. Re-check the eyebrow and link colors (Text, Text on dark backgrounds) for every new brand: a color that passes on the default Dark can fail on a client's mid-tone backgrounds, and Dark / Light set by hand are never adjusted.
 - **Text on dark backgrounds** (heading, text, eyebrow, link, link hover) supplies the Base Module's **Text color: Light**. Form labels, help and error text switch to its text color. Text color (Auto / Dark / Light) only affects text, never buttons: every button keeps the variant the editor selected, on any background. On dark backgrounds, choose a suitable variant (e.g. White or White outline).
-- **Website header** and **Website footer** set the header and footer colors. The footer uses its text color for headings, links and icons too, and the same color at 25% opacity for dividers. Header menu links grow a bar from the left on hover.
+- **Website header** and **Website footer** set the header and footer colors. The footer uses its text color for headings and icons and the same color at 25% opacity for dividers; links (incl. social icons), the description and the copyright have their own colors that follow the text color until you change them. Header menu links grow a bar from the left on hover; drop-down links get the Link hover text and background colors.
+- **Tables** (Theme settings → Tables) style tables in rich text (Base Module description, blog posts, HubSpot rich text): header row text and background, body text, border color and width, cell padding and optional striped rows. Wide tables in the Base Module and blog posts scroll sideways inside their own box on small screens.
+- **Buttons:** Base Module buttons and both header buttons have a "Show arrow" toggle (arrow icon after the text; it moves 4px to the right on hover, not with reduced motion).
 
 ### Re-skin warning: check contrast
 
@@ -88,7 +90,7 @@ Header and Header – Simple are regular (non-global) modules inside global part
 
 **The logo is set in both modules (Header and Header – Simple).** When you re-skin for a client, update the logo, logo link and alt text in each. The logo alt text is the image's alt field; when it is empty the code uses "Home".
 
-Header menu type: Simple dropdown (2 levels) or Mega menu (3 levels: top item → column heading → links). The menu tree is rendered with HubL `menu()`; there are no flyout/max-level options. Optional header button: a link button (any of the 9 theme button styles). Colors come from Theme settings → Website header (menu text, drop-down text, background and border, header background); the module itself only has the bottom border toggle. For HubSpot CTAs, see "HubSpot CTA buttons (opt-in add-on)". 
+Header menu style: Simple dropdown or Mega menu, both with 3 levels. Simple: level 2 in a dropdown that starts at the header's bottom edge, level 3 in a flyout beside its item (it opens to the left near the screen edge). Mega: top item → column heading → links in a full-width panel. On tablet and mobile (≤991.98px) all levels are nested accordions in the menu panel. The menu tree is rendered with HubL `menu()`. Optional header button: a link button (any of the 9 theme button styles) with an optional arrow. Colors come from Theme settings → Website header (menu link color; drop-down link color, link hover text and background, panel background and border; header background); the module itself only has the bottom border and sticky toggles. For HubSpot CTAs, see "HubSpot CTA buttons (opt-in add-on)". 
 
 **Sticky header:** a toggle in the Style tab of Header and Header – Simple (default off). HubSpot wraps the header partial in its own `<div>`, so `position: sticky` on `.site-header` alone would only stick inside that wrapper. `layouts/base.html` therefore wraps the header block in `<div class="site-header-wrap">`; `js/main.js` adds `.is-sticky` to it (CSS: `position: sticky; top: 0; z-index: 100`) and sets `--site-header-height`, which `html` uses as `scroll-padding-top` so anchor links don't land under the header. While sticky, an open mobile menu scrolls inside the remaining screen height. The header stays in the page flow, so content never hides under it.
 
@@ -105,7 +107,7 @@ The site footer is the **Footer** module, a regular (non-global) module inside t
 - **Social links:** up to 8 (Facebook, Instagram, LinkedIn, X, YouTube, TikTok, Other). A link shows only when it has a URL. Screen readers hear the platform name ("Website" for Other).
 - **Bottom bar:** © + current year (toggle) + copyright text, and up to 5 legal links.
 - **Accessibility labels:** there are no label fields. The code uses fixed names: "Footer" and "Legal" for the two navigation landmarks, and the logo's alt text (fallback "Home" when the logo is linked).
-- **Style tab:** "Change spacing" toggle, same as the Base Module (off = theme default section padding, Medium; on = padding per breakpoint). Colors come from Theme settings → Website footer (text and background; default white on Dark).
+- **Style tab:** spacing, same as the Base Module: "Padding" preset (Small / Medium / Large from Theme settings → Spacing → Section padding, default Medium) or "Custom spacing" (padding per breakpoint). Colors come from Theme settings → Website footer (text, links incl. social icons, link hover, description, copyright, background; default white on Dark; links, description and copyright follow the text color until changed).
 - Placeholder links without a URL show only in the editor, never on the live page.
 
 ## HubSpot CTA buttons (opt-in add-on)
@@ -165,12 +167,12 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
 ## Sandbox test checklist
 
 <!-- qa-status:start -->
-**Last automated run:** 2026-11-24, branch `main`, commit `41b5f7f` (`npm run qa` in `qa/`).
+**Last automated run:** 2026-11-25, branch `header-theme-settings`, commit `f28b359` (uncommitted theme changes) (`npm run qa` in `qa/`).
 
 | Check | Status | Notes |
 |---|---|---|
 | 0. Old theme folder deleted | PASS | Old theme folder deleted by hand (2026-11-23). |
-| 2. Font fields | PASS | Editor part verified 2026-11-24 (font picker shows the Adobe secondary font) |
+| 2. Font fields | EDITOR CHECK DUE | Files changed since the last editor run (font picker shows the Adobe secondary font). Re-run once with changed content, then: node run.js --mark-editor-done |
 | 3. Viewport meta | PASS |  |
 | 4. Forms | PASS (auto part) | MANUAL: Form on a dark background (Waits for the Form Section module (Phase 4)) |
 | 5. Link field | PASS |  |
@@ -181,14 +183,14 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
 | 10. Light text on dark backgrounds | PASS |  |
 | 11. Image type with no image | PASS |  |
 | 12. H1 and image radius | PASS |  |
-| 13. Background color picker inheritance | PASS | Editor part verified 2026-11-24 (color pickers show the inherited palette color) |
+| 13. Background color picker inheritance | EDITOR CHECK DUE | Files changed since the last editor run (color pickers show the inherited palette color). Re-run once with changed content, then: node run.js --mark-editor-done |
 | 14. Auto text color from hex | PASS |  |
 | 15. HubSpot CTA add-on | VERIFY ON FIRST CLIENT PORTAL | The HubSpot CTA add-on needs CTA access (Content Hub Pro/Enterprise). Verify on the first client portal; does not block the merge. |
 | 16. Image position | PASS |  |
-| 17. Header module | PASS | Editor part verified 2026-11-24 (Simple/Mega switching, sticky toggle) |
-| 17b. Header – Simple | PASS | Editor part verified 2026-11-24 (Header – Simple editor fields) |
+| 17. Header module | EDITOR CHECK DUE | Files changed since the last editor run (Simple/Mega switching, sticky toggle). Re-run once with changed content, then: node run.js --mark-editor-done |
+| 17b. Header – Simple | EDITOR CHECK DUE | Files changed since the last editor run (Header – Simple editor fields). Re-run once with changed content, then: node run.js --mark-editor-done |
 | 18. Footer module | PASS |  |
-| 19. Theme settings inheritance | PASS | Editor part verified 2026-11-24 (palette change reaches the served main.css) |
+| 19. Theme settings inheritance | EDITOR CHECK DUE | Files changed since the last editor run (palette change reaches the served main.css). Re-run once with changed content, then: node run.js --mark-editor-done |
 | 20. Button styles | PASS |  |
 <!-- qa-status:end -->
 
@@ -205,7 +207,7 @@ Most checks run automatically: `cd qa && npm run qa` uploads the theme, seeds "Q
 6. **scope_css:** custom padding (and its media queries) and the background image apply only to that module instance, not to other Base Modules on the page.
 7. **Overlay color:** the Base Module overlay is a color picker with opacity. It starts as the theme's Dark color at 50%. Check that `--overlay-opacity` is a decimal (for example `0.5`), that the overlay color also shows behind the image while it loads, and that Auto text color follows the picked overlay color and opacity.
 8. **Secondary font loads and is used:** on a page, landing page, blog listing, blog post and a system page (404), the Adobe Fonts kit (`use.typekit.net/kwi4rat.css`) loads with status 200 and DevTools → Network → Font shows the Peridot font file. DevTools → Elements → Computed on body text shows the rendered font "peridot-pe-variable"; headings show Inter. If the font doesn't load, add the portal's domains (including the preview domain) to the kit in Adobe Fonts. **404 part: MANUAL – needs a Starter+ portal (plan limitation).** System page templates can't be set in the free test portal (Settings has no System pages option), so the theme's 404 template is checked by hand in a Starter+ portal: Settings → Content → Pages → System pages → 404 = `custom-boilerplate/templates/system/404.html`.
-9. **Spacing field value shape:** turn on "Change spacing" in a Base Module and set all four sides at each breakpoint. Check that the values arrive as `padding.top.value` / `padding.top.units` (and the same for right, bottom and left), and that the scoped CSS outputs each side at the right breakpoint. Also check that a side left empty keeps the value from the larger breakpoint.
+9. **Spacing field value shape:** turn on "Custom spacing" in a Base Module and set all four sides at each breakpoint. Check that the values arrive as `padding.top.value` / `padding.top.units` (and the same for right, bottom and left), and that the scoped CSS outputs each side at the right breakpoint. Also check that a side left empty keeps the value from the larger breakpoint.
 10. **Light text on dark backgrounds:** with a dark picked background color (and Text color Auto or Light), check that the heading, text, eyebrow and links use Text on dark backgrounds. Every button (including a form's submit button) keeps the variant selected in its style field; nothing switches to White. A visible keyboard focus outline should show on every link and button.
 11. **Image type with no image:** set Background type to Image without choosing an image. The section should have no background and use dark text (Auto), with no broken `background-image` in the CSS.
 12. **H1 and image radius:** at 1440px an H1 is 85px; at 360px it is 47px and nothing overflows horizontally. A Base Module image and a blog post featured image get the Image radius; the header logo does not.

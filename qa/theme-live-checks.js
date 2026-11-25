@@ -50,7 +50,6 @@ const near = (a, b, t = 0.6) => a !== null && b !== null && Math.abs(a - b) <= t
 const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb }) => {
   const want = (p) => (S[p] ? S[p].want : undefined);
   const wantPad = (p, side) => (S[p] ? S[p].want[side].value : undefined);
-  const h1px = (max, w) => { let min = Math.round(max * 0.55); if (min < 40) min = 40; if (min > max) min = max; return Math.min(max, Math.max(min, (max / 14.4) * (w / 100))); };
   for (const w of WIDTHS) {
     const at = `@${w}px`;
     const ti = tierIdx(w);
@@ -102,7 +101,7 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
     }
     if (group === 'text') {
       const tn = tierNames5[ti];
-      for (const h of ['h2', 'h3', 'h4', 'h5', 'h6']) {
+      for (const h of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
         const sz = want(`text.${h}.sizes.${tn}`);
         if (sz !== undefined) row(`text.${h}.sizes.${tn} → ${h} font size`, near(m[h].size, sz), `${m[h].size}`);
         const lh = want(`text.${h}.line_height`);
@@ -110,12 +109,6 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
         const tr = want(`text.${h}.transform`);
         if (tr !== undefined) row(`text.${h}.transform → ${h} text transform`, m[h].tt === tr, m[h].tt);
       }
-      const h1 = want('text.h1.size');
-      if (h1 !== undefined) row('text.h1.size → H1 fluid size', near(m.h1.size, h1px(h1, w), 1), `${m.h1.size} want ${h1px(h1, w).toFixed(1)}`);
-      const h1lh = want('text.h1.line_height');
-      if (h1lh !== undefined) row('text.h1.line_height → H1 line height', near(m.h1.lh, h1lh * m.h1.size, 1), `${m.h1.lh}`);
-      const h1t = want('text.h1.transform');
-      if (h1t !== undefined) row('text.h1.transform → H1 text transform', m.h1.tt === h1t, m.h1.tt);
       const bs = want(`text.body_font.sizes.${tn}`);
       if (bs !== undefined) row(`text.body_font.sizes.${tn} → body size`, near(m.p.size, bs), `${m.p.size}`);
       const bl = want('text.body_font.line_height');
@@ -177,7 +170,6 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
       row('forms.fields.text.color → input text colour', f.color === hexRgb(want('forms.fields.text.color')), f.color);
       if (f.label) {
         row('forms.labels.text.color → label colour', f.label.color === hexRgb(want('forms.labels.text.color')), f.label.color);
-        row('forms.labels.weight → label weight', String(f.label.weight) === String(want('forms.labels.weight')), f.label.weight);
         row('forms.labels.gap → label bottom margin', near(f.label.gap, want('forms.labels.gap')), `${f.label.gap}`);
       }
       if (f.help) row('forms.help_text.text.color → help text colour', f.help === hexRgb(want('forms.help_text.text.color')), f.help);

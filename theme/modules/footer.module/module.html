@@ -45,7 +45,8 @@
     </style>
     {% end_require_css %}
   {% endif %}
-  <footer class="site-footer{% if not sp.change_spacing %} section-pt-m section-pb-m{% endif %}">
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  <footer class="site-footer{% if not sp.change_spacing %} section-pt-{{ pad_preset }} section-pb-{{ pad_preset }}{% endif %}">
     <div class="container">
       {% if has_top %}
         <div class="site-footer-top">
