@@ -95,10 +95,13 @@ const initSiteHeader = (root = document) => {
     };
 
     const placeFlyout = (item) => {
-      item.classList.remove('is-flip');
-      if (mobileQuery.matches) return;
       const flyout = item.querySelector(':scope > .site-header-flyout');
-      if (flyout && item.getBoundingClientRect().right + flyout.offsetWidth > document.documentElement.clientWidth) item.classList.add('is-flip');
+      const flip = !mobileQuery.matches && !!flyout && item.getBoundingClientRect().right + flyout.offsetWidth > document.documentElement.clientWidth;
+      if (!flyout || item.classList.contains('is-flip') === flip) return;
+      flyout.style.transition = 'none';
+      item.classList.toggle('is-flip', flip);
+      void getComputedStyle(flyout).transform;
+      flyout.style.transition = '';
     };
 
     const setItemOpen = (item, open) => {
