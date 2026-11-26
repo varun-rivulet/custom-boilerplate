@@ -26,7 +26,10 @@
 {% set has_brand = has_logo or has_description %}
 {% set has_aside = valid_contact or valid_social %}
 {% set has_top = has_brand or valid_columns or has_aside %}
-{% set has_copyright = (bottom.copyright or "")|trim %}
+{% set year_now = local_dt|format_datetime("yyyy") %}
+{% set copyright_html = (bottom.copyright or "")|replace("{" ~ "{ year }" ~ "}", year_now)|replace("{" ~ "{year}" ~ "}", year_now) %}
+{% if copyright_html|trim and "<" not in copyright_html %}{% set copyright_html = "<p>" ~ copyright_html|trim|escape_html ~ "</p>" %}{% endif %}
+{% set has_copyright = copyright_html|striptags|trim %}
 {% set has_bottom = has_copyright or valid_legal %}
 
 {% if has_top or has_bottom %}
@@ -110,7 +113,7 @@
       {% endif %}
       {% if has_bottom %}
         <div class="site-footer-bottom">
-          {% if has_copyright %}<p class="site-footer-copyright">&copy; {% if bottom.show_year %}{{ local_dt|format_datetime("yyyy") }} {% endif %}{{ (bottom.copyright or "")|trim|escape_html }}</p>{% endif %}
+          {% if has_copyright %}<div class="site-footer-copyright">{{ copyright_html }}</div>{% endif %}
           {% if valid_legal %}
             <nav class="site-footer-legal" aria-label="Legal">
               <ul class="site-footer-legal-list">

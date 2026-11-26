@@ -9,10 +9,9 @@
         "type": "image",
         "name": "image",
         "label": "Logo image",
-        "responsive": true,
-        "resizable": true,
+        "resizable": false,
         "show_loading": false,
-        "help_text": "Alt text is required, especially when the logo is linked (it becomes the link name). Leave the image empty to hide the logo.",
+        "help_text": "Alt text is required, especially when the logo is linked (it becomes the link name). Leave the image empty to hide the logo. The logo is shown 150px wide on desktop (smaller on tablet and mobile); its height follows the image proportions.",
         "default": {
           "src": "",
           "alt": "",
@@ -619,19 +618,11 @@
     "expanded": false,
     "children": [
       {
-        "type": "text",
+        "type": "richtext",
         "name": "copyright",
         "label": "Copyright text",
-        "default": "Company name. All rights reserved.",
-        "help_text": "Shown after the © symbol (and the year, when on)."
-      },
-      {
-        "type": "boolean",
-        "name": "show_year",
-        "label": "Insert current year",
-        "display": "toggle",
-        "default": true,
-        "help_text": "Adds the year automatically, so it never needs updating by hand."
+        "help_text": "Type {{ year }} where the current year should appear; it is replaced on the live page, e.g. © {{ year }} Company name.",
+        "default": "<p>© {{ year }} Company name. All rights reserved.</p>"
       },
       {
         "type": "group",
@@ -697,8 +688,7 @@
       }
     ],
     "default": {
-      "copyright": "Company name. All rights reserved.",
-      "show_year": true,
+      "copyright": "<p>© {{ year }} Company name. All rights reserved.</p>",
       "legal_links": [
         {
           "text": "Privacy policy",

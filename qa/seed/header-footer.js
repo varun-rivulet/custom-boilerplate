@@ -23,12 +23,12 @@ const buildHeaderFooter = (images) => {
       ],
       contact: { heading: 'QA contact', items: [{ type: 'email', text: 'qa@example.com', link: link('qa@example.com', 'EMAIL_ADDRESS') }, { type: 'phone', text: '+1 555 0100', link: link('+15550100100', 'PHONE') }, { type: 'address', text: '1 QA Street', link: link('') }] },
       social: { heading: 'QA follow', items: ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'tiktok', 'other'].map((platform) => ({ platform, link: link(`https://example.com/${platform}`) })) },
-      bottom: { copyright: 'QA company', show_year: true, legal_links: [{ text: 'Privacy', link: link('https://example.com/privacy') }, { text: 'Terms', link: link('https://example.com/terms') }] },
+      bottom: { copyright: '<p>© {{ year }} QA company</p>', legal_links: [{ text: 'Privacy', link: link('https://example.com/privacy') }, { text: 'Terms', link: link('https://example.com/terms') }] },
       style: { spacing: { change_spacing: true, desktop: { padding: { top: { value: 60, units: 'px' }, bottom: { value: 20, units: 'px' } } }, mobile: { padding: { top: { value: 30, units: 'px' }, bottom: { value: 10, units: 'px' } } } } },
     }),
     mod('footer', 'Footer', {
       logo: { image: { src: '', alt: '' }, link: link('') }, description: '', heading_tag: 'p', columns: [], contact: { heading: '', items: [] }, social: { heading: '', items: [] },
-      bottom: { copyright: 'QA minimal', show_year: false, legal_links: [] }, style: { spacing: { change_spacing: false, preset: 's' } },
+      bottom: { copyright: '<p>QA minimal</p>', legal_links: [] }, style: { spacing: { change_spacing: false, preset: 's' } },
     }),
   ];
 };

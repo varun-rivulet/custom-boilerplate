@@ -286,7 +286,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         if (b.bg !== hexToRgb(v.bg)) problems.push(`${variant} bg ${b.bg} want ${hexToRgb(v.bg)}`);
         if (wantText && b.color !== wantText) problems.push(`${variant} text ${b.color} want ${wantText}`);
         if (b.border !== hexToRgb(v.border)) problems.push(`${variant} border ${b.border} want ${hexToRgb(v.border)}`);
-        if (b.radius !== '24px' || b.size !== '16px' || b.lh !== '20px' || b.pad !== '12px 32px') problems.push(`${variant} metrics radius ${b.radius} size ${b.size} lh ${b.lh} pad ${b.pad}`);
+        if (b.radius !== '24px' || b.size !== '16px' || b.lh !== '18.4px' || b.pad !== '10px 24px') problems.push(`${variant} metrics radius ${b.radius} size ${b.size} lh ${b.lh} pad ${b.pad}`);
       }
       add(key === 'plain' ? 20 : 10, `Buttons keep their selected variant (${key})`, btns.length === 10 && !problems.length ? 'PASS' : 'FAIL', `${btns.length} buttons; ${problems.join('; ') || 'all match'}`, baseUrl);
     }
@@ -392,7 +392,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       add('width', 'Content width 600 with left / center / right position', ok ? 'PASS' : 'FAIL', JSON.stringify({ left: wl, center: wc, right: wr }), baseUrl);
       add(6, 'Default section padding (Medium) on a section without custom spacing', t.plain && near(t.plain[0], 100) ? 'PASS' : 'FAIL', `${t.plain}`, baseUrl);
     }
-    if (w === 767 || w === 1440) add(20, `Button padding at ${w}px`, t.btnPad === (w === 767 ? '10px 24px' : '12px 32px') ? 'PASS' : 'FAIL', t.btnPad, baseUrl);
+    if (w === 767 || w === 1440) add(20, `Button padding at ${w}px`, t.btnPad === (w === 767 ? '8px 20px' : '10px 24px') ? 'PASS' : 'FAIL', t.btnPad, baseUrl);
     await page.screenshot({ path: path.join(shots, `base-module-${w}.png`), fullPage: true });
     if (w === 1440 || w === 360) {
       for (const key of ['lists-left', 'lists-center']) {

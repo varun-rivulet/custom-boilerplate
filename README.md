@@ -90,7 +90,7 @@ Header and Header – Simple are regular (non-global) modules inside global part
 
 **The logo is set in both modules (Header and Header – Simple).** When you re-skin for a client, update the logo, logo link and alt text in each. The logo alt text is the image's alt field; when it is empty the code uses "Home".
 
-Header menu style: Simple dropdown or Mega menu, both with 3 levels. Simple: level 2 in a dropdown that starts at the header's bottom edge, level 3 in a flyout beside its item (it opens to the left near the screen edge). Mega: top item → column heading → links in a full-width panel. On tablet and mobile (≤991.98px) all levels are nested accordions in the menu panel. Keep the desktop menu on one row: use short top-level labels (one or two words, about 4–6 items) and a logo no taller than about 48px. If the menu wraps to a second row, the items spread over the header height and the drop-downs no longer start exactly at the header's bottom edge. On small screens, Header – Simple shrinks the logo (down to 96px wide) so the logo and button stay on one row. The menu tree is rendered with HubL `menu()`. Optional header button: a link button (any of the 9 theme button styles) with an optional arrow. Colors come from Theme settings → Website header (menu link color; drop-down link color, link hover text and background, panel background and border; header background); the module itself only has the bottom border and sticky toggles. For HubSpot CTAs, see "HubSpot CTA buttons (opt-in add-on)". 
+Header menu style: Simple dropdown or Mega menu, both with 3 levels. Simple: level 2 in a dropdown that starts at the header's bottom edge, level 3 in a flyout beside its item (it opens to the left near the screen edge). Mega: top item → column heading → links in a full-width panel. On tablet and mobile (≤991.98px) all levels are nested accordions in the menu panel. Keep the desktop menu on one row: use short top-level labels (one or two words, about 4–6 items) and a wide, short logo (it is shown 150px wide). If the menu wraps to a second row, the items spread over the header height and the drop-downs no longer start exactly at the header's bottom edge. On small screens, Header – Simple shrinks the logo (down to 96px wide) so the logo and button stay on one row. The menu tree is rendered with HubL `menu()`. Optional header button: a link button (any of the 9 theme button styles) with an optional arrow. Colors come from Theme settings → Website header (menu link color; drop-down link color, link hover text and background, panel background and border; header background); the module itself only has the bottom border and sticky toggles. For HubSpot CTAs, see "HubSpot CTA buttons (opt-in add-on)". 
 
 **Sticky header:** a toggle in the Style tab of Header and Header – Simple (default off). HubSpot wraps the header partial in its own `<div>`, so `position: sticky` on `.site-header` alone would only stick inside that wrapper. `layouts/base.html` therefore wraps the header block in `<div class="site-header-wrap">`; `js/main.js` adds `.is-sticky` to it (CSS: `position: sticky; top: 0; z-index: 100`) and sets `--site-header-height`, which `html` uses as `scroll-padding-top` so anchor links don't land under the header. While sticky, an open mobile menu scrolls inside the remaining screen height. The header stays in the page flow, so content never hides under it.
 
@@ -105,7 +105,7 @@ The site footer is the **Footer** module, a regular (non-global) module inside t
 - **Menu columns:** up to 4 columns, each with an optional heading and up to 8 links. A column shows only when at least one link has text and a URL. The heading tag (H2 by default, or H3/H4/Paragraph) is one setting for the column, contact and social headings. These are UI headings: each sits in a `<div class="site-footer-col-title">` wrapper that sizes it at the H6 size, so the tag doesn't change their look. Content headings elsewhere use the global h1–h6 sizes.
 - **Contact:** up to 4 items (email, phone, address). Email and phone link automatically (`mailto:` / `tel:`) from the text; the optional link field overrides that or links an address to a map.
 - **Social links:** up to 8 (Facebook, Instagram, LinkedIn, X, YouTube, TikTok, Other). A link shows only when it has a URL. Screen readers hear the platform name ("Website" for Other).
-- **Bottom bar:** © + current year (toggle) + copyright text, and up to 5 legal links.
+- **Bottom bar:** copyright text (rich text, full toolbar; type `{{ year }}` where the current year should appear, e.g. `© {{ year }} Company name.`) and up to 5 legal links.
 - **Accessibility labels:** there are no label fields. The code uses fixed names: "Footer" and "Legal" for the two navigation landmarks, and the logo's alt text (fallback "Home" when the logo is linked).
 - **Style tab:** spacing, same as the Base Module: "Padding" preset (Small / Medium / Large from Theme settings → Spacing → Section padding, default Medium) or "Custom spacing" (padding per breakpoint). Colors come from Theme settings → Website footer (text, links incl. social icons, link hover, description, copyright, background; default white on Dark; links, description and copyright follow the text color until changed).
 - Placeholder links without a URL show only in the editor, never on the live page.
@@ -167,7 +167,7 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
 ## Sandbox test checklist
 
 <!-- qa-status:start -->
-**Last automated run:** 2026-11-25, branch `header-theme-settings`, commit `f28b359` (uncommitted theme changes) (`npm run qa` in `qa/`).
+**Last automated run:** 2026-11-26, branch `header-theme-settings`, commit `d16deeb` (uncommitted theme changes) (`npm run qa` in `qa/`; browsers: chromium).
 
 | Check | Status | Notes |
 |---|---|---|
@@ -187,7 +187,7 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
 | 14. Auto text color from hex | PASS |  |
 | 15. HubSpot CTA add-on | VERIFY ON FIRST CLIENT PORTAL | The HubSpot CTA add-on needs CTA access (Content Hub Pro/Enterprise). Verify on the first client portal; does not block the merge. |
 | 16. Image position | PASS |  |
-| 17. Header module | EDITOR CHECK DUE | Files changed since the last editor run (Simple/Mega switching, sticky toggle). Re-run once with changed content, then: node run.js --mark-editor-done |
+| 17. Header module | FAIL | FAIL: Level 2 hover: hover text + hover background from Theme settings; FAIL: Level 3 hover: hover colors; its level-2 parent stays highlighted; FAIL: Dropdown (simple) fades and slides 8px down (.25s); FAIL: Resize across 991.98px: no header transition plays (menu closed and open) |
 | 17b. Header – Simple | EDITOR CHECK DUE | Files changed since the last editor run (Header – Simple editor fields). Re-run once with changed content, then: node run.js --mark-editor-done |
 | 18. Footer module | PASS |  |
 | 19. Theme settings inheritance | EDITOR CHECK DUE | Files changed since the last editor run (palette change reaches the served main.css). Re-run once with changed content, then: node run.js --mark-editor-done |

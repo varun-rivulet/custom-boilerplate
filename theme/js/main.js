@@ -183,13 +183,17 @@ const initSiteHeader = (root = document) => {
       item.addEventListener('mouseenter', () => {
         if (mobileQuery.matches) return;
         clearTimer(item);
-        if (!isSubItem(item)) {
-          openFromHover(item);
-          return;
-        }
+        if (!isSubItem(item)) return;
         if (item.classList.contains('is-open')) return;
         openSiblings(item).forEach(clearTimer);
         setTimer(item, () => openFromHover(item), SUB_INTENT);
+      });
+
+      const row = isSubItem(item) ? null : item.querySelector(':scope > .site-header-item-row');
+      if (row) row.addEventListener('mouseenter', () => {
+        if (mobileQuery.matches) return;
+        clearTimer(item);
+        openFromHover(item);
       });
 
       item.addEventListener('mouseleave', () => {

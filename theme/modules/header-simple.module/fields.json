@@ -9,10 +9,9 @@
         "type": "image",
         "name": "image",
         "label": "Logo image",
-        "responsive": true,
-        "resizable": true,
+        "resizable": false,
         "show_loading": false,
-        "help_text": "Leave empty to show the placeholder logo. Set the display width and height here; the logo always loads right away. Alt text: the company name (it also names the logo link).",
+        "help_text": "Leave empty to show the placeholder logo. The logo is shown 150px wide on desktop (smaller on tablet and mobile); its height follows the image proportions. It always loads right away. Alt text: the company name (it also names the logo link).",
         "default": {
           "src": "",
           "alt": ""

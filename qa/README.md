@@ -54,7 +54,7 @@ Checklist:
 5. Overlap and cut-off: no text over images, nothing under the HubSpot badge, no clipped buttons or text, no horizontal scroll.
 6. Text: readable contrast, no orphan words in buttons, headings wrap cleanly.
 
-Before a merge, also run `npm run qa:cross` (Firefox + WebKit + Lighthouse, on the `qa-cross-wip` branch until that work lands).
+Before a merge, also run `npm run qa:cross` (Firefox + WebKit + Lighthouse).
 
 ## Safety
 
