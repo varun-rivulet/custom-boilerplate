@@ -27,7 +27,7 @@ const section = (key, title, opts = {}) => ({
     buttons: opts.buttons || [{ text: 'Primary', style: 'primary', link: link('https://example.com/') }],
     advanced: { section_id: `qa-${key}`, custom_class: '', hide_desktop: false, hide_tablet: false, hide_mobile: false, show_section: true, ...(opts.advancedOverride || {}) },
     style: {
-      background: { type: null, text_color: 'auto', position: 'center', gradient_direction: 'right', ...(opts.background || {}) },
+      background: { type: null, position: 'center', gradient_direction: 'right', ...(opts.background || {}) },
       spacing: { change_spacing: false, ...(opts.spacing || {}) },
       content_align: { text_align_desktop: 'left', text_align_mobile: 'inherit', custom_width: false, width: 860, block_position: 'center', ...(opts.align || {}) },
     },
@@ -53,7 +53,6 @@ const buildSections = (images) => {
     section('image-empty', 'Image type, no image chosen', { background: { type: 'image', image: { src: '', alt: '' } }, expect: { text: 'dark', noBgImage: true } }),
     section('gradient-dark', 'Gradient #334155 to #0B1F3A', { background: { type: 'gradient', gradient_start: color('#334155'), gradient_end: color('#0B1F3A'), gradient_direction: 'right' }, expect: { text: 'light', gradient: true } }),
     section('gradient-mixed', 'Gradient #DBEAFE to #0B1F3A (mixed)', { background: { type: 'gradient', gradient_start: color('#DBEAFE'), gradient_end: color('#0B1F3A'), gradient_direction: 'right' }, expect: { text: 'dark', gradient: true } }),
-    section('light-forced', 'Text color Light on a light background, all buttons', { background: { text_color: 'light' }, buttons: allButtons(), expect: { text: 'light', buttons: true } }),
     section('spacing-a', 'Custom spacing A', {
       spacing: { change_spacing: true, desktop: spacing(111, 0, 99, 0), laptop: spacing(77, 0, 66, 0), tablet: spacing(null, 0, 44, 0), mobile: spacing(22, 0, 11, 0) },
       expect: { padding: { 1440: [111, 99], 1366: [111, 99], 1200: [77, 66], 991: [77, 44], 767: [22, 11], 360: [22, 11] } },

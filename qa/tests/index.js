@@ -7,7 +7,6 @@ const { runMenuSettings } = require('./menu-settings');
 const { hexToRgb, px, near, TIERS, SIZES, h1Size, parseButtonVars } = require('./helpers');
 
 const DARK_HEADING = hexToRgb('#0F172A');
-const LIGHT_HEADING = hexToRgb('#FFFFFF');
 const IGNORED_REQUESTS = [/\/_hcms\/perf/, /\/favicon\.ico/, /track\.hubspot|hs-analytics|hs-banner|hscollectedforms|hsadspixel|usemessages|hs-scripts/];
 
 const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }) => {
@@ -184,7 +183,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         const { page } = await open(url, width);
         await page.evaluate(axeSource);
         const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
-        const stress = (n) => /^#qa-(plain|dark-color|auto-|light-forced|gradient-)/.test(n.target.join(' ')) || /btn-white-outline/.test(n.target.join(' '));
+        const stress = (n) => /^#qa-(plain|dark-color|auto-|gradient-)/.test(n.target.join(' ')) || /btn-white-outline/.test(n.target.join(' '));
         const stressRows = res.violations.filter((v) => v.id === 'color-contrast').map((v) => ({ ...v, nodes: v.nodes.filter(stress) })).filter((v) => v.nodes.length);
         res.violations = res.violations.map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter((n) => !stress(n)) } : v)).filter((v) => v.nodes.length);
         const hard = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
@@ -234,7 +233,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     const btnNonHex = Object.entries(btnVars).flatMap(([k, v]) => ['bg', 'text', 'border', 'bg-hover', 'text-hover', 'border-hover'].filter((p) => v[p] && !/^#[0-9A-Fa-f]{6}$|^transparent$|^inherit$/.test(v[p])).map((p) => `${k}.${p}=${v[p]}`));
     add(19, 'Served main.css: colour tokens and inherited button values are hex, no empty vars, no HubL', colors.length >= 16 && !badColors.length && !emptyVars.length && !hubl && !btnNonHex.length ? 'PASS' : 'FAIL', `colours ${colors.length}; non-hex: ${badColors.map((c) => c.join('=')).join(', ') || 'none'}; empty: ${emptyVars.join(', ') || 'none'}; HubL: ${hubl}; button non-hex: ${btnNonHex.join(', ') || 'none'}`, cssHref);
     add(2, 'Font weights in main.css are numbers', weights.length ? 'FAIL' : 'PASS', weights.join(', '), cssHref);
-    add('swap', 'No button swap rules in main.css', /\.text-color-light \.(btn|hs-button)/.test(css) ? 'FAIL' : 'PASS', '', cssHref);
+    add(10, 'No text color classes left in main.css (Text on dark backgrounds removed)', /\.text-color-(light|dark)/.test(css) ? 'FAIL' : 'PASS', '', cssHref);
 
     for (const s of sections) {
       const sel = `#qa-${s.key}`;
@@ -255,10 +254,9 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       if (!info) { add('seed', `Section ${s.key} rendered`, 'FAIL', 'section not found on page', baseUrl); continue; }
       const e = s.expect;
       if (e.text) {
-        const want = e.text === 'light' ? LIGHT_HEADING : DARK_HEADING;
-        const ok = info.cls.includes(`text-color-${e.text}`) && info.heading === want;
+        const ok = !/text-color-/.test(info.cls) && info.heading === DARK_HEADING;
         const checkNo = s.key.startsWith('auto-') || s.key === 'dark-10' || s.key.startsWith('gradient') ? 14 : s.key === 'image-empty' ? 11 : s.key === 'picker-default' ? 13 : 10;
-        add(checkNo, `Text colour ${e.text} on ${s.key}`, ok ? 'PASS' : 'FAIL', `class: ${info.cls}; heading ${info.heading}; eyebrow ${info.eyebrow}; link ${info.link}`, baseUrl);
+        add(checkNo, `Text keeps the normal style on ${s.key}`, ok ? 'PASS' : 'FAIL', `class: ${info.cls}; heading ${info.heading}; eyebrow ${info.eyebrow}; link ${info.link}`, baseUrl);
       }
       if (e.bg) add(s.key === 'picker-default' ? 13 : 10, `Background colour ${s.key}`, info.bg === hexToRgb(e.bg) ? 'PASS' : 'FAIL', `${info.bg} (want ${hexToRgb(e.bg)})`, baseUrl);
       if (e.rgba) add(14, 'Colour with opacity outputs rgba', info.bg.replace(/\s/g, '') === e.rgba ? 'PASS' : 'FAIL', info.bg, baseUrl);
@@ -272,14 +270,13 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     }
 
     const btnSections = sections.filter((s) => s.expect.buttons).map((s) => s.key);
-    const lightLink = hexToRgb('#F59E0B');
     const darkLink = hexToRgb('#334155');
     for (const key of btnSections) {
       const btns = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} .section-buttons > a`)].map((b) => { const c = getComputedStyle(b); return { cls: b.className, color: c.color, bg: c.backgroundColor, border: c.borderTopColor, radius: c.borderRadius, size: c.fontSize, lh: c.lineHeight, pad: c.padding, light: !!b.closest('.text-color-light') }; }), `#qa-${key}`);
       const problems = [];
       for (const b of btns) {
         const variant = (b.cls.match(/btn-([a-z-]+)/) || [])[1];
-        if (!variant) { const want = key === 'dark-color' ? hexToRgb('#FFFFFF') : b.light ? lightLink : darkLink; if (b.color !== want) problems.push(`text-link ${b.color} want ${want}`); continue; }
+        if (!variant) { const want = darkLink; if (b.color !== want) problems.push(`text-link ${b.color} want ${want}`); continue; }
         const v = btnVars[variant];
         if (!v) { problems.push(`no CSS vars for ${variant}`); continue; }
         const wantText = v.text === 'inherit' ? null : hexToRgb(v.text);

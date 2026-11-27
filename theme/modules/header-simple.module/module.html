@@ -13,14 +13,14 @@
 {% set classes = ["site-header", "site-header-simple"] %}
 {% if not s.border %}{% do classes.append("is-borderless") %}{% endif %}
 <header class="{{ classes|join(' ') }}" data-site-header{% if s.sticky %} data-sticky{% endif %}>
-  <div class="site-header-inner container">
-    <div class="site-header-logo">
+  <div class="site-header-inner container flex items-stretch justify-between">
+    <div class="site-header-logo flex items-center">
       <a{{ link_attrs(logo.link, "/") }}>
         <img src="{{ logo_src }}" alt="{{ logo_alt|escape_attr }}"{% if logo_width %} width="{{ logo_width }}"{% endif %}{% if logo_height %} height="{{ logo_height }}"{% endif %} loading="eager">
       </a>
     </div>
     {% if has_link_cta %}
-      <div class="site-header-cta">
+      <div class="site-header-cta flex items-center">
         <a class="btn btn-{{ header_cta.style or 'primary' }}{% if header_cta.arrow %} has-arrow{% endif %}"{{ link_attrs(header_cta.link, "") }}>{{ header_cta.text|escape_html }}{% if header_cta.arrow %}{{ arrow() }}{% endif %}</a>
       </div>
     {% endif %}

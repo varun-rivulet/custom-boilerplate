@@ -168,6 +168,9 @@ const initSiteHeader = (root = document) => {
       const toggle = getSubToggle(item);
       if (!toggle) return;
 
+      const label = item.querySelector(':scope > :is(.site-header-item-row, .site-header-subitem-row) > .is-label');
+      if (label) label.addEventListener('click', () => toggle.click());
+
       toggle.addEventListener('click', () => {
         if (item.dataset.hoverOpen === 'true') {
           delete item.dataset.hoverOpen;

@@ -7,16 +7,17 @@ A reusable HubSpot theme you can clone for each new client. You re-skin it by ch
 ```
 theme/                 everything that uploads to HubSpot (and nothing else)
   theme.json           theme label, screenshot, editor breakpoint
-  fields.json          theme settings: global colors and fonts, spacing, text, text on dark backgrounds, buttons, forms, website header and footer
+  fields.json          theme settings: global colors and fonts, spacing, text, buttons, forms, website header and footer
   css/main.css         the one shared stylesheet (tokens, sections and their media queries)
   css/generic/         _reset.css and _normalize.css (kept as separate files, included in main.css)
   css/swiper.min.css   vendor file
   js/main.js           theme JS: slider init with a data-* init guard
   js/swiper.min.js     vendor file
   images/              placeholder logo and theme screenshot
-  modules/             base-module (clone template), header and footer (global)
+  modules/             base-module (clone template), header, header-simple and footer (global)
   templates/           layouts/base.html, page, landing page, blog listing, blog post, partials, system pages
 docs/                  internal docs (never uploaded)
+library/               modules that are not in the theme but ready to reuse (never uploaded, see library/README.md)
 ```
 
 `.hsignore` keeps `docs/`, `CLAUDE.md` and this README out of uploads. `.gitignore` keeps `hubspot.config.yml` (CLI credentials) out of git.
@@ -54,7 +55,7 @@ The header dropdown uses `--shadow-md`, whose color is the heading color mixed w
 
 ## Colors
 
-Theme settings → **Global colors** holds the 16 palette colors: Primary, Text, Secondary, White, Page background, Heading, Dark, Secondary tint (light), Secondary tint, Accent tint, Primary tint, Muted, Accent, Primary dark, Highlight and Border. They are the only hex values you normally change. Every other color setting (text styles, buttons, forms, website header and footer, text on dark backgrounds) is a color picker that follows a palette color until someone changes it.
+Theme settings → **Global colors** holds the 16 palette colors: Primary, Text, Secondary, White, Page background, Heading, Dark, Secondary tint (light), Secondary tint, Accent tint, Primary tint, Muted, Accent, Primary dark, Highlight and Border. They are the only hex values you normally change. Every other color setting (text styles, buttons, forms, website header and footer) is a color picker that follows a palette color until someone changes it.
 
 - **When you change Primary, update Primary dark too.** Primary dark is a fixed color, not calculated from Primary.
 - **Page background** is the body background. **Border** is for decorative lines only; form inputs have their own border (Forms → Fields → Border).
@@ -62,8 +63,7 @@ Theme settings → **Global colors** holds the 16 palette colors: Primary, Text,
 
 How modules use them:
 - Light backgrounds use the text style colors (Text → H1–H6, Body, Links, Eyebrow). The Base Module's **Text color: Dark** uses the same values.
-- **Auto text fallback and brand colors:** with Text color Auto the Base Module also checks the eyebrow and link color of the chosen mode against the background (blended with the page background; both ends of a gradient). If either is below 4.5:1 it uses that mode's heading color (eyebrow) or body text color (link) for that section only. Re-check the eyebrow and link colors (Text, Text on dark backgrounds) for every new brand: a color that passes on the default Dark can fail on a client's mid-tone backgrounds, and Dark / Light set by hand are never adjusted.
-- **Text on dark backgrounds** (heading, text, eyebrow, link, link hover) supplies the Base Module's **Text color: Light**. Form labels, help and error text switch to its text color. Text color (Auto / Dark / Light) only affects text, never buttons: every button keeps the variant the editor selected, on any background. On dark backgrounds, choose a suitable variant (e.g. White or White outline).
+- Text always uses the **Text** colors, on every background (there is no Text on dark backgrounds group and no Auto / Dark / Light text option). Buttons keep the variant the editor selected. On dark backgrounds, choose a suitable button variant (e.g. White or White outline).
 - **Website header** and **Website footer** set the header and footer colors. The footer uses its text color for headings and icons and the same color at 25% opacity for dividers; links (incl. social icons), the description and the copyright have their own colors that follow the text color until you change them. Header menu links grow a bar from the left on hover; drop-down links get the Link hover text and background colors.
 - **Tables** (Theme settings → Tables) style tables in rich text (Base Module description, blog posts, HubSpot rich text): header row text and background, body text, border color and width, cell padding and optional striped rows. Wide tables in the Base Module and blog posts scroll sideways inside their own box on small screens.
 - **Buttons:** Base Module buttons and both header buttons have a "Show arrow" toggle (arrow icon after the text; it moves 4px to the right on hover, not with reduced motion).
@@ -161,8 +161,9 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
    - No empty elements render when a field is blank: each wrapper sits inside an `{% if %}`, and the section disappears when nothing is filled in or "Show section" is off.
    - The editor preview works: placeholder content such as buttons without a link still shows when `is_in_editor` is true, and doesn't show on the live page.
    - Two instances on one page don't affect each other (scoped CSS, init guard).
-9. **Test**:
-   - text color Auto / Dark / Light on: a light picked color, a dark picked color, a mid-tone (for example the primary token) and a picked color at 50% opacity; an image with light and dark overlay colors; light, dark and mixed gradients;
+9. **Keep reusable modules in the library.** When a module will be useful for other clients, copy it to `library/<name>/` (module folder, its CSS section, its JS init, notes) so it never has to be built again. See `library/README.md`.
+10. **Test**:
+   - backgrounds: a light picked color, a dark picked color, a picked color at 50% opacity, an image with an overlay, and a gradient (text keeps the normal colors; pick button variants that stay readable);
    - every breakpoint: desktop, ≤1366.98, ≤1200.98, ≤991.98, ≤767.98, ≤575.98, down to 360px wide, with no horizontal scroll;
    - keyboard: every link, button and control can be reached with Tab and shows a visible focus style, with Text color Dark and Light.
 
@@ -182,11 +183,11 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
 | 7. Overlay color | PASS |  |
 | 8. Secondary font on all template types | VERIFY ON FIRST CLIENT PORTAL | The 404 template needs a Starter+ portal (system page templates). Verify on the first client portal; does not block the merge. |
 | 9. Spacing field value shape | PASS |  |
-| 10. Light text on dark backgrounds | PASS |  |
+| 10. Text keeps the normal style on every background | NOT RUN | Changed 2026-11-26 (Text on dark backgrounds removed); re-run QA. |
 | 11. Image type with no image | PASS |  |
 | 12. H1 and image radius | PASS |  |
 | 13. Background color picker inheritance | EDITOR CHECK DUE | Files changed since the last editor run (color pickers show the inherited palette color). Re-run once with changed content, then: node run.js --mark-editor-done |
-| 14. Auto text color from hex | PASS |  |
+| 14. Colors with opacity and gradients | NOT RUN | Changed 2026-11-26; re-run QA. |
 | 15. HubSpot CTA add-on | VERIFY ON FIRST CLIENT PORTAL | The HubSpot CTA add-on needs CTA access (Content Hub Pro/Enterprise). Verify on the first client portal; does not block the merge. |
 | 16. Image position | PASS |  |
 | 17. Header module | FAIL | FAIL: Level 2 hover: hover text + hover background from Theme settings; FAIL: Level 3 hover: hover colors; its level-2 parent stays highlighted; FAIL: Dropdown (simple) fades and slides 8px down (.25s); FAIL: Resize across 991.98px: no header transition plays (menu closed and open) |
@@ -210,11 +211,11 @@ Most checks run automatically: `cd qa && npm run qa` uploads the theme, seeds "Q
 7. **Overlay color:** the Base Module overlay is a color picker with opacity. It starts as the theme's Dark color at 50%. Check that `--overlay-opacity` is a decimal (for example `0.5`), that the overlay color also shows behind the image while it loads, and that Auto text color follows the picked overlay color and opacity.
 8. **Secondary font loads and is used:** on a page, landing page, blog listing, blog post and a system page (404), the Adobe Fonts kit (`use.typekit.net/kwi4rat.css`) loads with status 200 and DevTools → Network → Font shows the Peridot font file. DevTools → Elements → Computed on body text shows the rendered font "peridot-pe-variable"; headings show Inter. If the font doesn't load, add the portal's domains (including the preview domain) to the kit in Adobe Fonts. **404 part: MANUAL – needs a Starter+ portal (plan limitation).** System page templates can't be set in the free test portal (Settings has no System pages option), so the theme's 404 template is checked by hand in a Starter+ portal: Settings → Content → Pages → System pages → 404 = `custom-boilerplate/templates/system/404.html`.
 9. **Spacing field value shape:** turn on "Custom spacing" in a Base Module and set all four sides at each breakpoint. Check that the values arrive as `padding.top.value` / `padding.top.units` (and the same for right, bottom and left), and that the scoped CSS outputs each side at the right breakpoint. Also check that a side left empty keeps the value from the larger breakpoint.
-10. **Light text on dark backgrounds:** with a dark picked background color (and Text color Auto or Light), check that the heading, text, eyebrow and links use Text on dark backgrounds. Every button (including a form's submit button) keeps the variant selected in its style field; nothing switches to White. A visible keyboard focus outline should show on every link and button.
+10. **Text on every background:** text keeps the normal Text colors on light, dark, image and gradient backgrounds (no light-text switch). Every button (including a form's submit button) keeps the variant selected in its style field. A visible keyboard focus outline should show on every link and button.
 11. **Image type with no image:** set Background type to Image without choosing an image. The section should have no background and use dark text (Auto), with no broken `background-image` in the CSS.
 12. **H1 and image radius:** at 1440px an H1 is 85px; at 360px it is 47px and nothing overflows horizontally. A Base Module image and a blog post featured image get the Image radius; the header logo does not.
 13. **Background color picker inheritance:** add a Base Module, set Background type Color and don't touch the picker. It should show the theme's Dark color. Change Dark in Global colors: the module follows it. Then pick another color: it keeps that color. If HubSpot rejects `theme.global_colors.dark.color` in `inherited_value` (or the `{"color": null, "opacity": null}` default) on upload, remove `inherited_value`, set the default to `{"color": "", "opacity": 100}` and rely on the HubL fallback.
-14. **Auto text color from hex:** check that `convert_rgb` returns three numbers (for example `59,130,246`), and that Auto gives dark text on #3B82F6, light text on #334155 and #64748B, dark text on #F59E0B, and dark text on #0B1F3A at 10% opacity. With opacity below 100, the CSS shows `rgba(r,g,b,0.5)`.
+14. **Colors with opacity and gradients:** a background color below 100% opacity outputs `rgba(r,g,b,0.5)` in the CSS, and gradients render with the end color as the solid fallback.
 15. **HubSpot CTA add-on (only in a portal with CTA access):** after adding the add-on ("HubSpot CTA buttons (opt-in add-on)" above), pick a CTA in a button set to HubSpot CTA. It renders on the live page and in the editor; a button with no CTA picked renders nothing (no empty `section-cta` div). Check whether the `cta` field lists new CTAs (Marketing > CTAs) or only legacy ones; if new ones render nothing with `{% cta guid=... %}`, try `{{ cta(item.cta) }}`. The WLIQ test portal has no CTA access, so this can't be tested there.
 16. **Image position:** top, center and bottom each move the background image as expected.
 17. **Header module:** open Header in the page editor (one click on the header).

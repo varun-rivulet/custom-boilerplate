@@ -52,7 +52,7 @@
   <footer class="site-footer{% if not sp.change_spacing %} section-pt-{{ pad_preset }} section-pb-{{ pad_preset }}{% endif %}">
     <div class="container">
       {% if has_top %}
-        <div class="site-footer-top">
+        <div class="site-footer-top flex">
           {% if has_brand %}
             <div class="site-footer-brand">
               {% if has_logo %}
@@ -65,32 +65,32 @@
             </div>
           {% endif %}
           {% if valid_columns %}
-            <nav class="site-footer-nav" aria-label="Footer">
+            <nav class="site-footer-nav grid" aria-label="Footer">
               {% for col in valid_columns %}
                 <div class="site-footer-column">
                   {% if (col.heading or "")|trim %}<div class="site-footer-col-title"><{{ tag }}>{{ col.heading|escape_html }}</{{ tag }}></div>{% endif %}
-                  <ul class="site-footer-list">
-                    {% for item in col.links %}<li><a{{ link_attrs(item.link) }}>{{ item.text|escape_html }}</a></li>{% endfor %}
+                  <ul class="site-footer-list list-reset flex flex-column">
+                    {% for item in col.links %}<li><a class="inline-flex"{{ link_attrs(item.link) }}>{{ item.text|escape_html }}</a></li>{% endfor %}
                   </ul>
                 </div>
               {% endfor %}
             </nav>
           {% endif %}
           {% if has_aside %}
-            <div class="site-footer-aside">
+            <div class="site-footer-aside flex flex-column">
               {% if valid_contact %}
                 <div class="site-footer-group">
                   {% if (module.contact.heading or "")|trim %}<div class="site-footer-col-title"><{{ tag }}>{{ module.contact.heading|escape_html }}</{{ tag }}></div>{% endif %}
                   <address class="site-footer-address">
-                    <ul class="site-footer-list">
+                    <ul class="site-footer-list list-reset flex flex-column">
                       {% for item in valid_contact %}
                         {% set label = (item.text or "")|trim %}
                         {% set auto_href = "" %}
                         {% if item.type == "email" %}{% set auto_href = "mailto:" ~ label|replace(" ", "") %}{% elif item.type == "phone" %}{% set auto_href = "tel:" ~ label|regex_replace("[^0-9+]", "") %}{% endif %}
                         {% if item.link.url.href or auto_href %}
-                          <li><a{{ link_attrs(item.link, auto_href) }}>{{ icon(item.type) }}<span>{{ label|escape_html }}</span></a></li>
+                          <li><a class="inline-flex"{{ link_attrs(item.link, auto_href) }}>{{ icon(item.type) }}<span>{{ label|escape_html }}</span></a></li>
                         {% else %}
-                          <li><span class="site-footer-contact-item">{{ icon(item.type) }}<span>{{ label|escape_html }}</span></span></li>
+                          <li><span class="site-footer-contact-item inline-flex">{{ icon(item.type) }}<span>{{ label|escape_html }}</span></span></li>
                         {% endif %}
                       {% endfor %}
                     </ul>
@@ -100,9 +100,9 @@
               {% if valid_social %}
                 <div class="site-footer-group">
                   {% if (module.social.heading or "")|trim %}<div class="site-footer-col-title"><{{ tag }}>{{ module.social.heading|escape_html }}</{{ tag }}></div>{% endif %}
-                  <ul class="site-footer-social">
+                  <ul class="site-footer-social list-reset flex flex-wrap">
                     {% for item in valid_social %}
-                      <li><a{{ link_attrs(item.link) }}>{{ icon(item.platform) }}<span class="visually-hidden">{{ (platform_names[item.platform] or "Website")|escape_html }}</span></a></li>
+                      <li><a class="relative inline-flex items-center justify-center overflow-hidden"{{ link_attrs(item.link) }}>{{ icon(item.platform) }}<span class="visually-hidden">{{ (platform_names[item.platform] or "Website")|escape_html }}</span></a></li>
                     {% endfor %}
                   </ul>
                 </div>
@@ -112,15 +112,15 @@
         </div>
       {% endif %}
       {% if has_bottom %}
-        <div class="site-footer-bottom">
-          {% if has_copyright %}<div class="site-footer-copyright">{{ copyright_html }}</div>{% endif %}
+        <div class="site-footer-bottom flex flex-wrap items-center justify-between">
           {% if valid_legal %}
             <nav class="site-footer-legal" aria-label="Legal">
-              <ul class="site-footer-legal-list">
+              <ul class="site-footer-legal-list list-reset flex flex-wrap">
                 {% for item in valid_legal %}<li><a{{ link_attrs(item.link) }}>{{ item.text|escape_html }}</a></li>{% endfor %}
               </ul>
             </nav>
           {% endif %}
+          {% if has_copyright %}<div class="site-footer-copyright">{{ copyright_html }}</div>{% endif %}
         </div>
       {% endif %}
     </div>

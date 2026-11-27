@@ -27,7 +27,6 @@
     "type": "image",
     "name": "image",
     "label": "Image",
-    "responsive": true,
     "resizable": false,
     "show_loading": false,
     "help_text": "Alt text is required for meaningful images; leave it empty only for decorative images.",
@@ -441,28 +440,6 @@
               ]
             },
             "help_text": "The direction the gradient runs from the start color to the end color."
-          },
-          {
-            "type": "choice",
-            "name": "text_color",
-            "label": "Text color",
-            "display": "select",
-            "choices": [
-              [
-                "auto",
-                "Auto"
-              ],
-              [
-                "dark",
-                "Dark"
-              ],
-              [
-                "light",
-                "Light"
-              ]
-            ],
-            "default": "auto",
-            "help_text": "Auto picks light or dark text from the picked colors: the background color, the overlay color for images (with their opacity), or both gradient colors. It chooses the text color with the higher contrast. Gradient: light text only when both colors are dark; for a gradient that mixes a light and a dark color, Auto gives dark text, so set Dark or Light manually."
           }
         ]
       },
@@ -835,15 +812,15 @@
           {
             "type": "boolean",
             "name": "custom_width",
-            "label": "Change custom width",
+            "label": "Content width: custom",
             "display": "toggle",
             "default": false,
-            "help_text": "Off: content uses the full container width."
+            "help_text": "Turn on to make the content narrower than the container."
           },
           {
             "type": "number",
             "name": "width",
-            "label": "Content width",
+            "label": "Custom width",
             "display": "text",
             "min": 320,
             "max": 1920,
@@ -866,7 +843,7 @@
           {
             "type": "choice",
             "name": "block_position",
-            "label": "Content block position",
+            "label": "Custom width position",
             "display": "select",
             "choices": [
               [
@@ -894,7 +871,7 @@
                 }
               ]
             },
-            "help_text": "Where the content block sits inside the container when it is narrower than the container (custom width). The text inside follows Text alignment."
+            "help_text": "Where the narrower content sits inside the container. The text inside follows Text alignment."
           }
         ]
       }

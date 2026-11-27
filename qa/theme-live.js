@@ -11,7 +11,7 @@ const { launch } = require('./lib/browser');
 const FIELDS = path.join(REPO_ROOT, 'theme', 'fields.json');
 const BACKUP = path.join(__dirname, '.state', 'fields.json.real');
 const WIDTHS = [1920, 1440, 1366, 1200, 991, 767, 360];
-const GROUPS = ['global_colors', 'spacing', 'text', 'text_on_dark', 'buttons_group', 'forms', 'header', 'footer', 'fonts'];
+const GROUPS = ['global_colors', 'spacing', 'text', 'buttons_group', 'forms', 'header', 'footer', 'fonts'];
 const log = (m) => console.log(`[theme-live] ${m}`);
 const gitOut = (...a) => spawnSync('git', a, { cwd: REPO_ROOT, encoding: 'utf8' });
 

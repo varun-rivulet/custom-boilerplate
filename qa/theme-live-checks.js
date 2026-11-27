@@ -124,13 +124,6 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
       const lc = S['text.links.hover_color'];
       if (lc) row('text.links.hover_color → set (hover colour checked in the CSS)', true, lc.want);
     }
-    if (group === 'text_on_dark') {
-      const c = (n) => (S[`text_on_dark.${n}`] ? hexRgb(S[`text_on_dark.${n}`].want) : null);
-      row('text_on_dark.heading → light section heading', m.light.h2 === c('heading'), m.light.h2);
-      row('text_on_dark.text → light section text', m.light.p === c('text'), m.light.p);
-      row('text_on_dark.eyebrow → light section eyebrow', m.light.eb === c('eyebrow'), m.light.eb);
-      row('text_on_dark.link → light section link', m.light.a === c('link'), m.light.a);
-    }
     if (group === 'buttons_group') {
       for (const v of BTN) {
         const b = m.btn[v];
