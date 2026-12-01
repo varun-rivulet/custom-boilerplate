@@ -1,6 +1,8 @@
 const LIST_UL = '<ul><li>item</li><li>item</li><li>item</li><li><ul><li>item</li><li>item</li><li>item</li><li><p>this is p in <strong>li</strong></p></li></ul></li></ul>';
 const LIST_OL = LIST_UL.replace(/<(\/?)ul>/g, '<$1ol>');
-const LIST_DEEP = '<ul><li>level 1<ul><li>level 2<ul><li>level 3</li></ul></li></ul></li></ul><ol><li>level 1<ol><li>level 2<ol><li>level 3</li></ol></li></ol></li></ol>';
+const TABLE_SMALL = '<table><thead><tr><th>Plan</th><th>Seats</th><th>Price</th></tr></thead><tbody><tr><td>Starter</td><td>1</td><td>$10</td></tr><tr><td>Team</td><td>5</td><td>$40</td></tr><tr><td>Business</td><td>20</td><td>$120</td></tr><tr><td>Enterprise</td><td>Unlimited</td><td>Contact us</td></tr></tbody></table>';
+const TABLE_WIDE = `<table><thead><tr>${Array.from({ length: 8 }, (_, i) => `<th>Column heading ${i + 1}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 3 }, (_, r) => `<tr>${Array.from({ length: 8 }, (_, i) => `<td>Row ${r + 1} cell ${i + 1} text</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const LIST_DEEP ='<ul><li>level 1<ul><li>level 2<ul><li>level 3</li></ul></li></ul></li></ul><ol><li>level 1<ol><li>level 2<ol><li>level 3</li></ol></li></ol></li></ol>';
 
 const BUTTON_STYLES = ['primary', 'secondary', 'dark', 'white', 'accent', 'primary-outline', 'secondary-outline', 'white-outline', 'dark-outline', 'text-link'];
 
@@ -25,7 +27,7 @@ const section = (key, title, opts = {}) => ({
     buttons: opts.buttons || [{ text: 'Primary', style: 'primary', link: link('https://example.com/') }],
     advanced: { section_id: `qa-${key}`, custom_class: '', hide_desktop: false, hide_tablet: false, hide_mobile: false, show_section: true, ...(opts.advancedOverride || {}) },
     style: {
-      background: { type: null, text_color: 'auto', position: 'center', gradient_direction: 'right', ...(opts.background || {}) },
+      background: { type: null, position: 'center', gradient_direction: 'right', ...(opts.background || {}) },
       spacing: { change_spacing: false, ...(opts.spacing || {}) },
       content_align: { text_align_desktop: 'left', text_align_mobile: 'inherit', custom_width: false, width: 860, block_position: 'center', ...(opts.align || {}) },
     },
@@ -51,7 +53,6 @@ const buildSections = (images) => {
     section('image-empty', 'Image type, no image chosen', { background: { type: 'image', image: { src: '', alt: '' } }, expect: { text: 'dark', noBgImage: true } }),
     section('gradient-dark', 'Gradient #334155 to #0B1F3A', { background: { type: 'gradient', gradient_start: color('#334155'), gradient_end: color('#0B1F3A'), gradient_direction: 'right' }, expect: { text: 'light', gradient: true } }),
     section('gradient-mixed', 'Gradient #DBEAFE to #0B1F3A (mixed)', { background: { type: 'gradient', gradient_start: color('#DBEAFE'), gradient_end: color('#0B1F3A'), gradient_direction: 'right' }, expect: { text: 'dark', gradient: true } }),
-    section('light-forced', 'Text color Light on a light background, all buttons', { background: { text_color: 'light' }, buttons: allButtons(), expect: { text: 'light', buttons: true } }),
     section('spacing-a', 'Custom spacing A', {
       spacing: { change_spacing: true, desktop: spacing(111, 0, 99, 0), laptop: spacing(77, 0, 66, 0), tablet: spacing(null, 0, 44, 0), mobile: spacing(22, 0, 11, 0) },
       expect: { padding: { 1440: [111, 99], 1366: [111, 99], 1200: [77, 66], 991: [77, 44], 767: [22, 11], 360: [22, 11] } },
@@ -90,6 +91,10 @@ const buildSections = (images) => {
     section('only-buttons', 'Only buttons', { eyebrow: '', heading: '', description: '', buttons: allButtons().slice(0, 2) }),
     section('with-image', 'Image with alt', { image: img('wide'), expect: {} }),
     section('wide-image', 'Wide image (4000px) resize', { image: img('wide'), expect: { resize: 2640 } }),
+    section('table', 'Tables in rich text', { description: TABLE_SMALL + TABLE_WIDE, buttons: [], expect: { table: true } }),
+    section('arrow', 'Buttons with arrow', { buttons: [{ text: 'Arrow primary', style: 'primary', arrow: true, link: link('https://example.com/') }, { text: 'Arrow outline', style: 'dark-outline', arrow: true, link: link('https://example.com/') }, { text: 'Arrow text link', style: 'text-link', arrow: true, link: link('https://example.com/') }, { text: 'No arrow', style: 'secondary', arrow: false, link: link('https://example.com/') }], expect: { arrow: 3 } }),
+    section('preset-s', 'Padding preset Small', { spacing: { change_spacing: false, preset: 's' }, expect: { preset: 's' } }),
+    section('preset-l', 'Padding preset Large', { spacing: { change_spacing: false, preset: 'l' }, expect: { preset: 'l' } }),
   ];
 };
 

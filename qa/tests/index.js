@@ -3,19 +3,20 @@ const path = require('path');
 const { launch } = require('../lib/browser');
 const { SITE_URL, WIDTHS } = require('../config');
 const { runHeaderFooter } = require('./header-footer');
+const { runMenuSettings } = require('./menu-settings');
 const { hexToRgb, px, near, TIERS, SIZES, h1Size, parseButtonVars } = require('./helpers');
 
 const DARK_HEADING = hexToRgb('#0F172A');
-const LIGHT_HEADING = hexToRgb('#FFFFFF');
 const IGNORED_REQUESTS = [/\/_hcms\/perf/, /\/favicon\.ico/, /track\.hubspot|hs-analytics|hs-banner|hscollectedforms|hsadspixel|usemessages|hs-scripts/];
 
-const runTests = async ({ seeded, build, outDir, log }) => {
+const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }) => {
   const results = [];
-  const shots = path.join(outDir, 'screenshots');
+  const tag = browserName === 'chromium' ? '' : `[${browserName}] `;
+  const shots = path.join(outDir, 'screenshots', browserName === 'chromium' ? '' : browserName);
   fs.mkdirSync(shots, { recursive: true });
-  const add = (check, title, status, detail = '', page = '') => { results.push({ check: String(check), title, status, detail, page }); log(`[${status}] ${check} ${title}${detail ? ` - ${detail}` : ''}`); };
+  const add = (check, title, status, detail = '', page = '') => { results.push({ check: String(check), title: `${tag}${title}`, status, detail, page, browser: browserName }); log(`[${status}] ${check} ${tag}${title}${detail ? ` - ${detail}` : ''}`); };
   const bust = (url) => `${url}${url.includes('?') ? '&' : '?'}qa=${Date.now()}`;
-  const browser = await launch();
+  const browser = await launch(browserName);
   const context = await browser.newContext();
 
   const open = async (url, width = 1440, { expectStatus = 200 } = {}) => {
@@ -173,6 +174,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
   const hfPage = pageOf('Header Footer');
   if (!hfPage) add('hf', 'Header/footer variants page', 'BLOCKED', 'QA – Auto Header Footer page was not created');
   else await runHeaderFooter({ open, hfUrl: pageUrl(hfPage), add });
+  await runMenuSettings({ open, add, shots, baseUrl: pageUrl(basePage), hfUrl: hfPage && pageUrl(hfPage) });
 
   {
     const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -181,7 +183,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
         const { page } = await open(url, width);
         await page.evaluate(axeSource);
         const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
-        const stress = (n) => /^#qa-(plain|dark-color|auto-|light-forced|gradient-)/.test(n.target.join(' ')) || /btn-white-outline/.test(n.target.join(' '));
+        const stress = (n) => /^#qa-(plain|dark-color|auto-|gradient-)/.test(n.target.join(' ')) || /btn-white-outline/.test(n.target.join(' '));
         const stressRows = res.violations.filter((v) => v.id === 'color-contrast').map((v) => ({ ...v, nodes: v.nodes.filter(stress) })).filter((v) => v.nodes.length);
         res.violations = res.violations.map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter((n) => !stress(n)) } : v)).filter((v) => v.nodes.length);
         const hard = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
@@ -231,7 +233,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
     const btnNonHex = Object.entries(btnVars).flatMap(([k, v]) => ['bg', 'text', 'border', 'bg-hover', 'text-hover', 'border-hover'].filter((p) => v[p] && !/^#[0-9A-Fa-f]{6}$|^transparent$|^inherit$/.test(v[p])).map((p) => `${k}.${p}=${v[p]}`));
     add(19, 'Served main.css: colour tokens and inherited button values are hex, no empty vars, no HubL', colors.length >= 16 && !badColors.length && !emptyVars.length && !hubl && !btnNonHex.length ? 'PASS' : 'FAIL', `colours ${colors.length}; non-hex: ${badColors.map((c) => c.join('=')).join(', ') || 'none'}; empty: ${emptyVars.join(', ') || 'none'}; HubL: ${hubl}; button non-hex: ${btnNonHex.join(', ') || 'none'}`, cssHref);
     add(2, 'Font weights in main.css are numbers', weights.length ? 'FAIL' : 'PASS', weights.join(', '), cssHref);
-    add('swap', 'No button swap rules in main.css', /\.text-color-light \.(btn|hs-button)/.test(css) ? 'FAIL' : 'PASS', '', cssHref);
+    add(10, 'No text color classes left in main.css (Text on dark backgrounds removed)', /\.text-color-(light|dark)/.test(css) ? 'FAIL' : 'PASS', '', cssHref);
 
     for (const s of sections) {
       const sel = `#qa-${s.key}`;
@@ -252,10 +254,9 @@ const runTests = async ({ seeded, build, outDir, log }) => {
       if (!info) { add('seed', `Section ${s.key} rendered`, 'FAIL', 'section not found on page', baseUrl); continue; }
       const e = s.expect;
       if (e.text) {
-        const want = e.text === 'light' ? LIGHT_HEADING : DARK_HEADING;
-        const ok = info.cls.includes(`text-color-${e.text}`) && info.heading === want;
+        const ok = !/text-color-/.test(info.cls) && info.heading === DARK_HEADING;
         const checkNo = s.key.startsWith('auto-') || s.key === 'dark-10' || s.key.startsWith('gradient') ? 14 : s.key === 'image-empty' ? 11 : s.key === 'picker-default' ? 13 : 10;
-        add(checkNo, `Text colour ${e.text} on ${s.key}`, ok ? 'PASS' : 'FAIL', `class: ${info.cls}; heading ${info.heading}; eyebrow ${info.eyebrow}; link ${info.link}`, baseUrl);
+        add(checkNo, `Text keeps the normal style on ${s.key}`, ok ? 'PASS' : 'FAIL', `class: ${info.cls}; heading ${info.heading}; eyebrow ${info.eyebrow}; link ${info.link}`, baseUrl);
       }
       if (e.bg) add(s.key === 'picker-default' ? 13 : 10, `Background colour ${s.key}`, info.bg === hexToRgb(e.bg) ? 'PASS' : 'FAIL', `${info.bg} (want ${hexToRgb(e.bg)})`, baseUrl);
       if (e.rgba) add(14, 'Colour with opacity outputs rgba', info.bg.replace(/\s/g, '') === e.rgba ? 'PASS' : 'FAIL', info.bg, baseUrl);
@@ -269,21 +270,20 @@ const runTests = async ({ seeded, build, outDir, log }) => {
     }
 
     const btnSections = sections.filter((s) => s.expect.buttons).map((s) => s.key);
-    const lightLink = hexToRgb('#F59E0B');
     const darkLink = hexToRgb('#334155');
     for (const key of btnSections) {
       const btns = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} .section-buttons > a`)].map((b) => { const c = getComputedStyle(b); return { cls: b.className, color: c.color, bg: c.backgroundColor, border: c.borderTopColor, radius: c.borderRadius, size: c.fontSize, lh: c.lineHeight, pad: c.padding, light: !!b.closest('.text-color-light') }; }), `#qa-${key}`);
       const problems = [];
       for (const b of btns) {
         const variant = (b.cls.match(/btn-([a-z-]+)/) || [])[1];
-        if (!variant) { const want = key === 'dark-color' ? hexToRgb('#FFFFFF') : b.light ? lightLink : darkLink; if (b.color !== want) problems.push(`text-link ${b.color} want ${want}`); continue; }
+        if (!variant) { const want = darkLink; if (b.color !== want) problems.push(`text-link ${b.color} want ${want}`); continue; }
         const v = btnVars[variant];
         if (!v) { problems.push(`no CSS vars for ${variant}`); continue; }
         const wantText = v.text === 'inherit' ? null : hexToRgb(v.text);
         if (b.bg !== hexToRgb(v.bg)) problems.push(`${variant} bg ${b.bg} want ${hexToRgb(v.bg)}`);
         if (wantText && b.color !== wantText) problems.push(`${variant} text ${b.color} want ${wantText}`);
         if (b.border !== hexToRgb(v.border)) problems.push(`${variant} border ${b.border} want ${hexToRgb(v.border)}`);
-        if (b.radius !== '24px' || b.size !== '16px' || b.lh !== '20px' || b.pad !== '12px 32px') problems.push(`${variant} metrics radius ${b.radius} size ${b.size} lh ${b.lh} pad ${b.pad}`);
+        if (b.radius !== '24px' || b.size !== '16px' || b.lh !== '18.4px' || b.pad !== '10px 24px') problems.push(`${variant} metrics radius ${b.radius} size ${b.size} lh ${b.lh} pad ${b.pad}`);
       }
       add(key === 'plain' ? 20 : 10, `Buttons keep their selected variant (${key})`, btns.length === 10 && !problems.length ? 'PASS' : 'FAIL', `${btns.length} buttons; ${problems.join('; ') || 'all match'}`, baseUrl);
     }
@@ -389,7 +389,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
       add('width', 'Content width 600 with left / center / right position', ok ? 'PASS' : 'FAIL', JSON.stringify({ left: wl, center: wc, right: wr }), baseUrl);
       add(6, 'Default section padding (Medium) on a section without custom spacing', t.plain && near(t.plain[0], 100) ? 'PASS' : 'FAIL', `${t.plain}`, baseUrl);
     }
-    if (w === 767 || w === 1440) add(20, `Button padding at ${w}px`, t.btnPad === (w === 767 ? '10px 24px' : '12px 32px') ? 'PASS' : 'FAIL', t.btnPad, baseUrl);
+    if (w === 767 || w === 1440) add(20, `Button padding at ${w}px`, t.btnPad === (w === 767 ? '8px 20px' : '10px 24px') ? 'PASS' : 'FAIL', t.btnPad, baseUrl);
     await page.screenshot({ path: path.join(shots, `base-module-${w}.png`), fullPage: true });
     if (w === 1440 || w === 360) {
       for (const key of ['lists-left', 'lists-center']) {
@@ -443,7 +443,7 @@ const runTests = async ({ seeded, build, outDir, log }) => {
       add(17, `Submenu arrow focus outline with real Tab presses (${h.mode})`, arrow && arrow.focusVisible && arrow.outline.split(' ')[0] !== 'none' ? 'PASS' : 'FAIL', arrow ? `after ${tabbed.length} Tabs: :focus-visible ${arrow.focusVisible}, outline ${arrow.outline}` : `no submenu arrow reached in 25 Tabs (${tabbed.join(' > ')})`, baseUrl);
       if (arrow) await page.screenshot({ path: path.join(shots, `header-${h.mode}-arrow-focus.png`), clip: { x: 0, y: 0, width: 1440, height: 120 } });
       const item = page.locator('.site-header-menu > li.has-children').first();
-      const toggle = item.locator('[data-header-sub-toggle]');
+      const toggle = item.locator(':scope > .site-header-item-row [data-header-sub-toggle]');
       const dd = item.locator('.site-header-dropdown');
       await item.hover(); await page.waitForTimeout(250);
       const hoverOpen = await dd.isVisible();
@@ -523,9 +523,9 @@ const runTests = async ({ seeded, build, outDir, log }) => {
       const opened = (await navToggle.getAttribute('aria-expanded')) === 'true' && await page.locator('#siteHeaderPanel').isVisible();
       let accordion = 'no sub-items';
       if (h.withChildren) {
-        const t = page.locator('.site-header-menu > li.has-children [data-header-sub-toggle]').first();
+        const t = page.locator('.site-header-menu > li.has-children > .site-header-item-row [data-header-sub-toggle]').first();
         await t.click(); await page.waitForTimeout(200);
-        accordion = await page.locator('.site-header-menu > li.has-children .site-header-dropdown').first().isVisible() ? 'opens' : 'does not open';
+        accordion = await page.locator('.site-header-menu > li.has-children > .site-header-dropdown').first().isVisible() ? 'opens' : 'does not open';
         await page.screenshot({ path: path.join(shots, 'header-mobile-accordion-767.png') });
         await t.focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
       }

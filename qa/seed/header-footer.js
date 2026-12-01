@@ -3,13 +3,13 @@ const link = (href, type = 'EXTERNAL', extra = {}) => ({ url: { type, href, cont
 const mod = (name, label, params) => ({ kind: 'module', label, params: { path: `/custom-boilerplate/modules/${name}`, type: 'module', schema_version: 2, ...params } });
 
 const buildHeaderFooter = (images) => {
-  const logo = (alt) => ({ image: { src: images.featured.url, alt, width: images.featured.width, height: images.featured.height }, link: link('https://example.com/') });
-  const cta = (style, text = 'QA button', href = 'https://example.com/go') => ({ type: 'link', text, style, link: link(href) });
+  const logo = (alt) => ({ image: { src: images.featured.url, alt, width: 160, height: 90 }, link: link('https://example.com/') });
+  const cta = (style, text = 'QA button', href = 'https://example.com/go', arrow = false) => ({ type: 'link', text, style, arrow, link: link(href) });
   return [
-    mod('header', 'Header', { logo: logo('QA logo'), menu: MENU_ID, menu_type: 'mega', mega_columns: '5', cta: cta('secondary-outline'), style: { border: false, sticky: false } }),
+    mod('header', 'Header', { logo: logo('QA logo'), menu: MENU_ID, menu_type: 'mega', mega_columns: '5', cta: cta('secondary-outline', 'QA button', 'https://example.com/go', true), style: { border: false, sticky: false } }),
     mod('header', 'Header', { logo: logo('QA logo'), menu: MENU_ID, menu_type: 'simple', mega_columns: '4', cta: cta('accent', ''), style: { border: true, sticky: true } }),
     mod('header', 'Header', { logo: { image: { src: '', alt: '' }, link: link('') }, menu: MENU_ID, menu_type: 'simple', cta: cta('primary', 'No URL', ''), style: { border: false, sticky: false } }),
-    mod('header-simple', 'Header – Simple', { logo: logo(''), cta: cta('dark'), style: { border: true, sticky: false } }),
+    mod('header-simple', 'Header – Simple', { logo: logo(''), cta: cta('dark', 'QA button', 'https://example.com/go', true), style: { border: true, sticky: false } }),
     mod('header-simple', 'Header – Simple', { logo: { image: { src: '', alt: '' }, link: link('') }, cta: cta('primary', ''), style: { border: false, sticky: true } }),
     mod('footer', 'Footer', {
       logo: logo('QA footer logo'),
@@ -23,12 +23,12 @@ const buildHeaderFooter = (images) => {
       ],
       contact: { heading: 'QA contact', items: [{ type: 'email', text: 'qa@example.com', link: link('qa@example.com', 'EMAIL_ADDRESS') }, { type: 'phone', text: '+1 555 0100', link: link('+15550100100', 'PHONE') }, { type: 'address', text: '1 QA Street', link: link('') }] },
       social: { heading: 'QA follow', items: ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'tiktok', 'other'].map((platform) => ({ platform, link: link(`https://example.com/${platform}`) })) },
-      bottom: { copyright: 'QA company', show_year: true, legal_links: [{ text: 'Privacy', link: link('https://example.com/privacy') }, { text: 'Terms', link: link('https://example.com/terms') }] },
+      bottom: { copyright: '<p>© {{ year }} QA company</p>', legal_links: [{ text: 'Privacy', link: link('https://example.com/privacy') }, { text: 'Terms', link: link('https://example.com/terms') }] },
       style: { spacing: { change_spacing: true, desktop: { padding: { top: { value: 60, units: 'px' }, bottom: { value: 20, units: 'px' } } }, mobile: { padding: { top: { value: 30, units: 'px' }, bottom: { value: 10, units: 'px' } } } } },
     }),
     mod('footer', 'Footer', {
       logo: { image: { src: '', alt: '' }, link: link('') }, description: '', heading_tag: 'p', columns: [], contact: { heading: '', items: [] }, social: { heading: '', items: [] },
-      bottom: { copyright: 'QA minimal', show_year: false, legal_links: [] }, style: { spacing: { change_spacing: false } },
+      bottom: { copyright: '<p>QA minimal</p>', legal_links: [] }, style: { spacing: { change_spacing: false, preset: 's' } },
     }),
   ];
 };

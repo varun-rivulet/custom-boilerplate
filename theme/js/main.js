@@ -72,27 +72,86 @@ const initSiteHeader = (root = document) => {
     const mobileQuery = window.matchMedia('(max-width: 991.98px)');
     const navToggle = header.querySelector('[data-header-toggle]');
     const items = Array.from(header.querySelectorAll('[data-header-item]'));
-    let closeTimer = null;
+    const timers = new Map();
     let animTimer = null;
+    const SUB_INTENT = 150;
 
-    const getSubToggle = (item) => item.querySelector('[data-header-sub-toggle]');
+    const clearTimer = (item) => {
+      clearTimeout(timers.get(item));
+      timers.delete(item);
+    };
+
+    const setTimer = (item, fn, ms) => {
+      clearTimer(item);
+      timers.set(item, setTimeout(() => { timers.delete(item); fn(); }, ms));
+    };
+
+    const getSubToggle = (item) => item.querySelector(':scope > :is(.site-header-item-row, .site-header-subitem-row) [data-header-sub-toggle]');
     const isMega = header.hasAttribute('data-mega');
+    const isSubItem = (item) => item.classList.contains('site-header-subitem');
 
     const syncMega = () => {
-      header.classList.toggle('is-mega-open', isMega && !mobileQuery.matches && items.some((item) => item.classList.contains('is-open')));
+      header.classList.toggle('is-mega-open', isMega && !mobileQuery.matches && items.some((item) => !isSubItem(item) && item.classList.contains('is-open')));
+    };
+
+    const placeFlyout = (item) => {
+      const flyout = item.querySelector(':scope > .site-header-flyout');
+      const flip = !mobileQuery.matches && !!flyout && item.getBoundingClientRect().right + flyout.offsetWidth > document.documentElement.clientWidth;
+      if (!flyout || item.classList.contains('is-flip') === flip) return;
+      flyout.style.transition = 'none';
+      item.classList.toggle('is-flip', flip);
+      void getComputedStyle(flyout).transform;
+      flyout.style.transition = '';
+    };
+
+    const placeDropdown = (item) => {
+      const dropdown = item.querySelector(':scope > .site-header-dropdown');
+      if (!dropdown || isMega) return;
+      dropdown.style.marginLeft = '';
+      if (mobileQuery.matches) return;
+      const edge = (item.closest('.container') || document.documentElement).getBoundingClientRect().right;
+      const overflow = dropdown.getBoundingClientRect().right - Math.min(edge, document.documentElement.clientWidth);
+      if (overflow > 0) dropdown.style.marginLeft = -Math.ceil(overflow) + 'px';
     };
 
     const setItemOpen = (item, open) => {
       const toggle = getSubToggle(item);
+      if (open && isSubItem(item)) placeFlyout(item);
+      if (open && !isSubItem(item)) placeDropdown(item);
       item.classList.toggle('is-open', open);
       if (toggle) toggle.setAttribute('aria-expanded', String(open));
-      if (!open) delete item.dataset.hoverOpen;
+      if (!open) {
+        delete item.dataset.hoverOpen;
+        items.forEach((child) => {
+          if (child === item || !item.contains(child)) return;
+          clearTimer(child);
+          if (child.classList.contains('is-open')) setItemOpen(child, false);
+        });
+      }
       syncMega();
+    };
+
+    const openSiblings = (item) => (item.parentElement ? Array.from(item.parentElement.children).filter((li) => li !== item && li.classList.contains('is-open')) : []);
+
+    const markSwitch = (item) => {
+      const siblings = openSiblings(item);
+      if (!siblings.length || mobileQuery.matches) return;
+      siblings.forEach((li) => li.classList.add('is-instant'));
+      requestAnimationFrame(() => requestAnimationFrame(() => siblings.forEach((li) => li.classList.remove('is-instant'))));
+    };
+
+    const openFromHover = (item) => {
+      markSwitch(item);
+      closeItems(item);
+      if (!item.classList.contains('is-open')) {
+        setItemOpen(item, true);
+        item.dataset.hoverOpen = 'true';
+      }
     };
 
     const closeItems = (except) => {
       items.forEach((item) => {
-        if (item !== except && item.classList.contains('is-open')) setItemOpen(item, false);
+        if (item !== except && !(except && item.contains(except)) && item.classList.contains('is-open')) setItemOpen(item, false);
       });
     };
 
@@ -120,30 +179,45 @@ const initSiteHeader = (root = document) => {
       const toggle = getSubToggle(item);
       if (!toggle) return;
 
+      const label = item.querySelector(':scope > :is(.site-header-item-row, .site-header-subitem-row) > .is-label');
+      if (label) label.addEventListener('click', () => toggle.click());
+
       toggle.addEventListener('click', () => {
         if (item.dataset.hoverOpen === 'true') {
           delete item.dataset.hoverOpen;
           return;
         }
         const open = !item.classList.contains('is-open');
+        clearTimer(item);
+        if (open) markSwitch(item);
         closeItems(item);
         setItemOpen(item, open);
       });
 
       item.addEventListener('mouseenter', () => {
         if (mobileQuery.matches) return;
-        clearTimeout(closeTimer);
-        closeItems(item);
-        if (!item.classList.contains('is-open')) {
-          setItemOpen(item, true);
-          item.dataset.hoverOpen = 'true';
-        }
+        clearTimer(item);
+        if (!isSubItem(item)) return;
+        if (item.classList.contains('is-open')) return;
+        openSiblings(item).forEach(clearTimer);
+        setTimer(item, () => openFromHover(item), SUB_INTENT);
+      });
+
+      const row = isSubItem(item) ? null : item.querySelector(':scope > .site-header-item-row');
+      if (row) row.addEventListener('mouseenter', () => {
+        if (mobileQuery.matches) return;
+        clearTimer(item);
+        openFromHover(item);
       });
 
       item.addEventListener('mouseleave', () => {
         if (mobileQuery.matches) return;
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(() => setItemOpen(item, false), 200);
+        clearTimer(item);
+        if (!item.classList.contains('is-open')) {
+          if (isSubItem(item)) openSiblings(item).forEach((li) => { if (!li.matches(':hover')) setTimer(li, () => setItemOpen(li, false), SUB_INTENT); });
+          return;
+        }
+        setTimer(item, () => setItemOpen(item, false), isSubItem(item) ? SUB_INTENT : 200);
       });
 
       item.addEventListener('focusout', (event) => {
@@ -155,7 +229,8 @@ const initSiteHeader = (root = document) => {
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       const focusInside = header.contains(document.activeElement);
-      const openItem = items.find((item) => item.classList.contains('is-open'));
+      const openItems = items.filter((item) => item.classList.contains('is-open'));
+      const openItem = openItems.find((item) => !openItems.some((other) => other !== item && item.contains(other)));
       if (openItem) {
         setItemOpen(openItem, false);
         const toggle = getSubToggle(openItem);
