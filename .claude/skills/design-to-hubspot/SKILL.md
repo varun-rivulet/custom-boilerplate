@@ -22,7 +22,7 @@ Source check: Figma connected and the link opens (one test call) → exact value
 
 ## 1. Extract
 Collect with counts (how often each is used): colors (text / background / border), type (family, size, weight, line height, letter spacing), spacing (padding, gaps), radii, button styles, form field styles, header/footer styles, and frame widths (which artboard is desktop / tablet / mobile).
-- Read type from the **text style of each text node** (Figma text styles such as "Body Copy", "Subheading"): family, size, **weight**, line height. Never infer a weight from a style tile, a render or a screenshot; if the node cannot be read, mark it "UNSURE" in the approval table. (VMI: body was set to 400 from a style tile; the QA report read the Figma text style as Medium 500.)
+- Read type from the **text style of each text node** (Figma text styles such as "Body Copy", "Subheading"): family, size, **weight**, line height. Never infer a weight from a style tile, a render or a screenshot; if the node cannot be read, mark it "UNSURE" in the approval table. (Example: body was set to 400 from a style tile; the Figma text style was Medium 500.)
 - Name the text role of every text block per section (hero intro = "Subheading", filter label, card eyebrow…) so each one gets its own style check later, not just headings and body.
 - One-off colors (e.g. a single card color) become the module's color field default in that project, not "closest token". List off-system styles (another font in one section, an unadapted mobile frame) as "Need to confirm" for the designer.
 
@@ -56,7 +56,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 3. Install a library module by `library/README.md`. Build a new one by the README "Base Module clone checklist" (copy base-module, rename class, no module.js code, CSS in the one `main.css` section in page order with its media queries, only the five breakpoints).
 4. Use the Utilities classes (`flex`, `grid`, `items-center`…) in the HTML instead of repeating declarations.
 5. Anything reusable → also copy to `library/<name>/` and update the library index.
-6. **Build rules (from the VMI QA report, 2026-12-01). Apply while building, not after:**
+6. **Build rules (from a client QA report, 2026-12-01). Apply while building, not after:**
    - **Heading order:** never skip a level (one H1, then H2 → H3…). A subheading that looks smaller uses the correct level plus a size class: `<h3 class="h5">`. Same in sample/default content.
    - **Every text role matches its Figma style** in size, weight and line height, including custom eyebrows (line-height 1.25 like `.section-eyebrow`), labels (all filter/form labels the same weight) and intro text.
    - **Icons on buttons as in the design**, also on HubSpot form submits: the submit is an `<input>`, so the arrow is a mask on `.actions::after`. Add the arrow SVG to `theme/images/` and, per form context (`<ctx>` = the section class):
