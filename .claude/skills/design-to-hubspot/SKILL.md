@@ -14,8 +14,17 @@ CLAUDE.md wins over everything here. Reference only: `Developer AI/PROJECT-BOOTS
 
 Source check: Figma connected and the link opens (one test call) → exact values. Otherwise PDF/screenshots/HTML → measured values; say so in one line and mark every number "measured, please confirm". Nothing to see → stop and ask. Never guess a design you cannot see.
 
+## Defaults (do not ask)
+- **Design assets:** download every image, icon, logo and video the design uses (Figma asset URLs / `download_assets`, or the exported files) and upload them to the HubSpot File Manager of the target portal in `<Client> Assets/Images` and `<Client> Assets/Videos` (create the folders). Formats: photos → WebP (JPG if WebP is not possible), logos / icons / vector shapes → SVG, non-vector images that need transparency → PNG, video → MP4. Readable kebab-case file names that say what the file shows (e.g. `hero-doctors-meeting.webp`), never the Figma hash. Modules use them as image/file field defaults, never hard-coded URLs in code; theme-only decorative shapes may live in `theme/images/` as SVG.
+- **Listings:** news / blog sections pull from a HubSpot blog (create "<Client> – Blog" with a few test posts in the test portal); events are manual cards in the module unless the user asks for HubDB.
+- **Forms:** create test HubSpot forms in the test portal with the fields, labels, placeholders and button text each design form shows (Forms v3 API), and select them in the form modules. A form the design does not show gets one generic form (first name, last name, email).
+- **Order:** theme settings → Header / Footer → Base Module → check twice → commit (when asked) → page modules one at a time (field plan approval first) → pages.
+
 ## 1. Extract
 Collect with counts (how often each is used): colors (text / background / border), type (family, size, weight, line height, letter spacing), spacing (padding, gaps), radii, button styles, form field styles, header/footer styles, and frame widths (which artboard is desktop / tablet / mobile).
+- Read type from the **text style of each text node** (Figma text styles such as "Body Copy", "Subheading"): family, size, **weight**, line height. Never infer a weight from a style tile, a render or a screenshot; if the node cannot be read, mark it "UNSURE" in the approval table. (VMI: body was set to 400 from a style tile; the QA report read the Figma text style as Medium 500.)
+- Name the text role of every text block per section (hero intro = "Subheading", filter label, card eyebrow…) so each one gets its own style check later, not just headings and body.
+- One-off colors (e.g. a single card color) become the module's color field default in that project, not "closest token". List off-system styles (another font in one section, an unadapted mobile frame) as "Need to confirm" for the designer.
 
 ## 2. Clean into tokens
 - Whole px. Merge only fractional drift (15.8 → 16). Never merge two distinct whole values below 20px.
@@ -47,16 +56,35 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 3. Install a library module by `library/README.md`. Build a new one by the README "Base Module clone checklist" (copy base-module, rename class, no module.js code, CSS in the one `main.css` section in page order with its media queries, only the five breakpoints).
 4. Use the Utilities classes (`flex`, `grid`, `items-center`…) in the HTML instead of repeating declarations.
 5. Anything reusable → also copy to `library/<name>/` and update the library index.
+6. **Build rules (from the VMI QA report, 2026-12-01). Apply while building, not after:**
+   - **Heading order:** never skip a level (one H1, then H2 → H3…). A subheading that looks smaller uses the correct level plus a size class: `<h3 class="h5">`. Same in sample/default content.
+   - **Every text role matches its Figma style** in size, weight and line height, including custom eyebrows (line-height 1.25 like `.section-eyebrow`), labels (all filter/form labels the same weight) and intro text.
+   - **Icons on buttons as in the design**, also on HubSpot form submits: the submit is an `<input>`, so the arrow is a mask on `.actions::after`. Add the arrow SVG to `theme/images/` and, per form context (`<ctx>` = the section class):
+     `<ctx> .hs-form .hs_submit .actions{position:relative;display:inline-block}` · `<ctx> .hs-form .hs-button{padding-right:calc(var(--space-paragraph) + 1.5em)}` · `<ctx> .hs-form .actions::after{content:"";position:absolute;top:50%;right:var(--space-paragraph);width:1em;height:1em;margin-top:-0.5em;background-color:var(--btn-text);mask:url("{{ get_asset_url('../images/<arrow>.svg') }}") no-repeat center / contain;pointer-events:none;transition:transform .2s ease,background-color var(--transition)}` · hover/focus-within: `background-color:var(--btn-text-hover);transform:translateX(4px)` (none under reduced motion). The `--btn-*` variables must be set on `.actions` too: `<ctx> .hs-form :is(.hs-button,.actions){ btn_props(...) ; btn_colors(...) }`. Align with `text-align` on `.hs_submit`, not `.actions`.
+   - **HubSpot form CSS:** HubSpot injects its embed CSS after main.css (`fieldset.form-columns-2 .hs-form-field{width:50%;float:left}`). Override with `form.hs-form …` selectors; two-column fieldsets stack at full width ≤767.98.
+   - **Dropdown and mega panels stay inside the viewport** at every desktop width (992–1440): `placeDropdown` in main.js shifts a panel left when it would overflow; a new wide panel (feature card, extra columns) must be checked open at 1024 and 1366.
+   - **Narrow card rows:** at ≤1200.98 (1024!) collapsed / side-by-side cards must still wrap titles between words. Use a smaller title size or a different layout, never `overflow-wrap:anywhere`.
+   - **Overlaps:** an overlap made with a negative `margin-top` % grows with width, but image heights grow differently. Use a fixed overlap and check every width from 576 to 767, not only 390.
+   - **Link columns** (footer, mega) must not wrap labels at 1024: reduce column gaps at ≤1200.98.
 
 ## 7. Pages
 Build each in-scope page as a page template or a page using the modules, with content from the design (real text; never invented stats, quotes or logos). Images from the design go through the image fields (alt text, no size controls).
 
 ## 8. Upload and accuracy check
 1. Upload from the repo root: `hs cms upload theme custom-boilerplate --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
-2. Screenshot each page at 1440, 1024, 768 and 390 (Playwright; headless Chromium, `executablePath` to the installed Chromium if the harness build is missing).
+2. Screenshot each page at 1920, 1440, 1366, 1024, 767, 600 and 390 (Playwright; headless Chromium, `executablePath` to the installed Chrome/Chromium if the harness build is missing). Scroll the page once first so lazy images load.
 3. Compare each against its design frame / PDF page. Tolerance 4–5px (baseline C7). Check: layout, spacing, font size and weight, colors, image crops, button styles, alignment, no horizontal scroll, keyboard focus visible.
-4. Fix the differences and repeat. Report what could not be matched and why.
-5. Do not run `npm run qa` unless the user asks in that turn.
+4. Run the **QA checklist** with measurements (computed styles / bounding boxes, not by eye) before handing over. Each item failed at least once in a real QA report:
+   - Each text role: font size, weight and line height = its Figma text style (body, intro, eyebrows, labels, card titles).
+   - Headings: one H1, no skipped levels.
+   - Header: open every dropdown / mega panel at 1366 and 1024: fully inside the viewport. Keyboard focus visible.
+   - No element overlaps another unless the design overlaps it (compare image bottom vs the next block top at 767 and 600).
+   - No word broken mid-word at 1024 (card titles), no footer / menu label wrapping at 1024.
+   - Form fields: multi-column rows full width when stacked (≤767.98); every submit button shows the design's icon.
+   - Card / variant colors and button styles match the design for every card, not only the first one.
+   - No horizontal scroll at any width; no console errors.
+5. Fix the differences and repeat. Report what could not be matched and why, and list the open design questions (images, off-system fonts, missing tablet frames) as "Need to confirm".
+6. Do not run `npm run qa` unless the user asks in that turn.
 
 ## 9. Handover
 One short report: tokens applied, modules reused / new / added to the library, pages built, differences left, items needing a decision. Regenerate the style guide sheet (step 4) and attach its path. Commit only when asked.

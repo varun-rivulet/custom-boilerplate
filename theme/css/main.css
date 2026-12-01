@@ -218,10 +218,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:not([tabin
 .hs-form .hs-error-msgs label{display:flex;align-items:center;gap:0.5em;margin:0;font-weight:var(--body-weight);color:var(--form-label-color)}
 .hs-form .hs-error-msgs label::before{content:"!";display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:1.25em;height:1.25em;font-size:0.8em;font-weight:var(--fw-medium);line-height:1;border:var(--focus-width) solid currentColor;border-radius:50%}
 .hs-form fieldset[class*="form-columns"]{display:flex;gap:var(--form-field-gap)}
-.hs-form fieldset[class*="form-columns"] .hs-form-field{flex:1 1 0;width:auto;float:none}
+form.hs-form fieldset[class*="form-columns"] .hs-form-field{flex:1 1 0;width:auto;float:none}
 .hs-form fieldset[class*="form-columns"] .input{margin-right:0}
 .submitted-message{color:var(--form-label-color)}
-@media (max-width:767.98px){.hs-form fieldset[class*="form-columns"]{flex-direction:column;gap:0}}
+@media (max-width:767.98px){.hs-form fieldset[class*="form-columns"]{flex-direction:column;gap:0}form.hs-form fieldset[class*="form-columns"] .hs-form-field{flex:none;width:100%}}
 
 {# Skip link #}
 .skip-link{position:absolute;top:var(--gutter);left:var(--gutter);z-index:100}
