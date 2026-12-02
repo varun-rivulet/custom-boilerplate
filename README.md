@@ -5,6 +5,16 @@
 1. **Clone** the repo into a new folder for the client (one copy per client, no child themes): `git clone https://github.com/varun-rivulet/custom-boilerplate.git <client-name>-website`.
 2. **Set up the tools:** run `npm install` in `qa/`, and create your own `.env` (git-ignored) with the HubSpot token (HUBSPOT_QA_TOKEN) for the client's dev portal. Never commit, print or share the token.
 3. **Start Claude Code** in the folder and give it the design (Figma link, PDF or screenshots) and the dev portal ID. It follows `.claude/skills/design-to-hubspot/SKILL.md` and the rules in `CLAUDE.md`: extract the design values, get the settings approved, update the theme settings, header and footer, then the modules (library first, then clone the Base Module).
+
+   Starter message to paste and fill in:
+
+   ```
+   New project <client>.
+   Design: <Figma link with node-id, or PDF/screenshots in Design/>.
+   Dev portal ID: <portal id> (dev/sandbox only).
+   Pages: <e.g. home and about>.
+   Follow the design-to-hubspot skill.
+   ```
 4. **Upload to the dev portal only**, with the portal ID on every command: `hs cms upload theme <client-name>-website --account=<portal ID>`. Never use the account name; `hs` silently falls back to the default account.
 
 Read first: `CLAUDE.md` (project rules), `library/README.md` (ready-made modules) and `qa/README.md` (test harness). Keep client files (QA reports, briefs, style guides) out of the repo.
