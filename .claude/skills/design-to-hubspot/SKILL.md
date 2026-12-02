@@ -5,7 +5,7 @@ description: Turn a design (Figma link, PDF, screenshots or existing HTML) into 
 
 # Design → HubSpot
 
-CLAUDE.md wins over everything here. Reference only: `Developer AI/PROJECT-BOOTSTRAP.md` (Phases 0–3). Never use its Slick/jQuery, GSAP, `!important`, `vendor.css` or `global.html`.
+CLAUDE.md wins over everything here.
 
 ## 0. Inputs (ask once, in one message)
 1. **Design source:** Figma link (a frame/page link with `node-id`), or PDF / screenshots in `Design/`, or existing HTML. Several are fine.
